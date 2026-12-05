@@ -1,0 +1,284 @@
+/* ── CONTAINERS BY POSITION ── */
+/* Fixed to the viewport, so these size against the screen (not a parent).
+   The 0.5rem padding + 0.5rem offset = the old 1rem edge gap, and the padding
+   keeps card shadows from being clipped by the scroll container. */
+.notification-container {
+  --slide-x: 2.5rem; /* slide-in direction, overridden per position below */
+  --slide-y: 0rem;
+
+  position: fixed;
+  z-index: 9999;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  width: min(23.5rem, calc(100% - 1rem)); /* was max-width 22.5rem + width 100%, which overflowed on narrow phones */
+
+  /* a tall stack scrolls instead of running off-screen */
+  max-height: calc(
+    100dvh - 1rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+
+  /* the container itself never blocks clicks on the page */
+  pointer-events: none;
+}
+
+.notification-container::-webkit-scrollbar {
+  display: none;
+}
+
+.top-right {
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  right: calc(env(safe-area-inset-right, 0px) + 0.5rem);
+}
+.top-center {
+  --slide-x: 0rem;
+  --slide-y: -1.5rem;
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.top-left {
+  --slide-x: -2.5rem;
+  top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+  left: calc(env(safe-area-inset-left, 0px) + 0.5rem);
+}
+.bottom-right {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+  right: calc(env(safe-area-inset-right, 0px) + 0.5rem);
+}
+.bottom-center {
+  --slide-x: 0rem;
+  --slide-y: 1.5rem;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bottom-left {
+  --slide-x: -2.5rem;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+  left: calc(env(safe-area-inset-left, 0px) + 0.5rem);
+}
+
+.right-center {
+  top: 50%;
+  right: calc(env(safe-area-inset-right, 0px) + 0.5rem);
+  transform: translateY(-50%); /* was missing: the stack hung down from the middle and could run off the bottom */
+}
+
+.left-center {
+  --slide-x: -2.5rem;
+  top: 50%;
+  left: calc(env(safe-area-inset-left, 0px) + 0.5rem);
+  transform: translateY(-50%);
+}
+
+/* ── NOTIFICATION CARD ── */
+/* Kept solid (not glass) intentionally — legibility for a transient
+   alert matters more here than matching the translucent-panel look
+   used for static surfaces elsewhere in the app. */
+.notification {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  flex: none; /* cards keep their height; the container scrolls instead of squashing them */
+  border-radius: var(--radius-input);
+  border-left: 4px solid; /* accent stripe thickness — leave px */
+  background: var(--color-bg-surface);
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  animation: slideIn 0.3s ease forwards;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translate(var(--slide-x), var(--slide-y));
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+/* ── TYPES ── */
+.notification.success {
+  border-color: var(--color-success);
+  background: linear-gradient(
+    135deg,
+    var(--color-success) 0%,
+    var(--color-success-2) 50%,
+    var(--color-success-3) 100%
+  );
+}
+.notification.error {
+  border-color: var(--color-error);
+  background: linear-gradient(
+    135deg,
+    var(--color-error) 0%,
+    var(--color-error-2) 50%,
+    var(--color-error-3) 100%
+  );
+}
+.notification.warning {
+  border-color: var(--color-warning);
+  background: linear-gradient(
+    135deg,
+    var(--color-warning) 0%,
+    var(--color-warning-2) 50%,
+    var(--color-warning-3) 100%
+  );
+}
+.notification.info {
+  border-color: var(--color-info);
+  background: linear-gradient(
+    135deg,
+    var(--color-info) 0%,
+    var(--color-info-2) 50%,
+    var(--color-info-3) 100%
+  );
+}
+
+/* ── ICON ── */
+/* Now a font-icon glyph (k-font-icon) instead of raw text/emoji,
+   consistent with the rest of the app's icon usage. */
+.notification-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.success .notification-icon {
+  background: var(--color-success);
+  color: var(--color-bg-surface);
+}
+.error .notification-icon {
+  background: var(--color-error);
+  color: var(--color-bg-surface);
+}
+.warning .notification-icon {
+  background: var(--color-warning);
+  color: var(--color-bg-surface);
+}
+.info .notification-icon {
+  background: var(--color-info);
+  color: var(--color-bg-surface);
+}
+
+/* ── CONTENT ── */
+.notification-content {
+  flex: 1;
+  min-width: 0; /* lets the text column shrink instead of pushing the close button out */
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.notification-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-message {
+  font-size: 0.8125rem;
+  color: var(--color-text-primary);
+  margin: 0;
+  overflow-wrap: anywhere; /* long URLs / error strings wrap instead of being cut off */
+}
+
+/* ── CLOSE BUTTON ── */
+/* 2rem tap target; the negative margins keep the visual layout
+   the same as the old tiny button. */
+.notification-close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.375rem -0.5rem -0.375rem 0;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 0;
+  flex-shrink: 0;
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+.notification-close:hover {
+  color: var(--color-text-primary);
+}
+
+.notification-close:focus-visible {
+  outline: 2px solid var(--color-text-primary); /* thickness stays px */
+  outline-offset: -0.125rem;
+  border-radius: 0.375rem;
+}
+
+/* ── PROGRESS BAR ── */
+/* Written as longhand properties (not the `animation` shorthand) so a
+   sensible default duration applies even if the inline
+   [style.animation-duration] override is ever missing or invalid —
+   the shorthand form would silently reset duration to 0s in that case,
+   making the bar complete instantly (i.e. looking like no animation
+   at all) instead of falling back to something visible. */
+.notification-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 0.1875rem;
+  width: 100%;
+  animation-name: progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  animation-duration: 4000ms; /* fallback only — real value comes from the inline binding */
+  transform-origin: left;
+}
+
+.success .notification-progress {
+  background: var(--color-success);
+}
+.error .notification-progress {
+  background: var(--color-error);
+}
+.warning .notification-progress {
+  background: var(--color-warning);
+}
+.info .notification-progress {
+  background: var(--color-info);
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Only the slide-in is removed: the progress bar is a countdown,
+   not decorative motion, so it keeps running. */
+@media (prefers-reduced-motion: reduce) {
+  .notification {
+    animation: none;
+  }
+}

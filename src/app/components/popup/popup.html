@@ -1,0 +1,43 @@
+@if (isVisible()) {
+<!-- overlay -->
+<div class="overlay" [class.overlay-hidden]="isCollapsed()" (click)="onOverlayClick()"></div>
+
+@if (!isCollapsed()) {
+<div class="custom-popup-dialog" role="dialog" aria-modal="true" [attr.aria-label]="_Title()"
+  [style.width]="_PopUpWidth()">
+  <div class="popup-titlebar">
+    <span class="popup-title">{{ _Title() }}</span>
+    <div class="dialog-header-actions">
+      @if (_CanCollapse() === true) {
+      <button type="button" class="popup-minimize" title="Minimize" (click)="onOverlayClick()">
+        <span class="k-font-icon" [class]="_Icons.windowMinimize"></span>
+      </button>
+      }
+      <button type="button" class="popup-close" title="Close" (click)="close()">
+        <span class="k-font-icon" [class]="_Icons.x"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="popup-body">
+    <ng-content />
+  </div>
+
+  @if (_ButtonsList().length) {
+  <div class="popup-footer">
+    @for (item of _ButtonsList(); track $index) {
+    <button type="button" class="btn-confirm" (click)="item._Click()">
+      {{ item._Text }}
+    </button>
+    }
+  </div>
+  }
+</div>
+} @else {
+<div class="popup-tab" (click)="onTabClick()"> <span>{{ _TabTitle() || _Title() }} ▲</span>
+  <button type="button" class="popup-tab-close" (click)="$event.stopPropagation(); close()" title="Close">
+    <span class="k-font-icon" [class]="_Icons.x"></span>
+  </button>
+</div>
+}
+}

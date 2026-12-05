@@ -1,0 +1,24 @@
+@for (position of _Positions; track position) {
+  @if (_GroupedByPosition()[position].length > 0) {
+    <div class="notification-container" [class]="position">
+      @for (notification of _GroupedByPosition()[position]; track notification.id) {
+        <div class="notification" [class]="notification.type">
+          <span class="k-font-icon notification-icon" [class]="getIcon(notification.type)"></span>
+          <div class="notification-content">
+            @if (notification.title) {
+              <p class="notification-title">{{ notification.title }}</p>
+            }
+            <p class="notification-message">{{ notification.message }}</p>
+          </div>
+          <button class="notification-close" (click)="remove(notification.id)">
+            <span class="k-font-icon" [class]="_Icons.x"></span>
+          </button>
+          <div
+            class="notification-progress"
+            [style.animation-duration]="notification.duration * 1000 + 'ms'"
+          ></div>
+        </div>
+      }
+    </div>
+  }
+}

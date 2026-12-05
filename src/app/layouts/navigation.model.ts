@@ -1,0 +1,46 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { ICONS } from '../components/icons';
+import { Router } from '@angular/router';
+
+export class C_PageRoute {
+  _Path: string;
+  _Title: string;
+  _Icon: string;
+
+  constructor(path: string, title: string, icon: string) {
+    this._Path = path;
+    this._Title = title;
+    this._Icon = icon;
+  }
+}
+
+export class C_SettingsOption {
+  constructor(
+    public _Id: string,
+    public _Label: string,
+    public _Icon: string,
+    public _Action: () => void,
+    public _ToPublic: boolean = true,
+  ) {}
+}
+
+@Injectable({ providedIn: 'root' })
+export class SettingsOptionsService {
+  _Options = signal<C_SettingsOption[]>([
+    new C_SettingsOption('profile', 'Edit Profile', ICONS.user, () => this._OnEditProfile()),
+    new C_SettingsOption('theme', 'Toggle Theme', ICONS.gears, () => this._OnToggleTheme()),
+    new C_SettingsOption('logout', 'Logout', ICONS.logout, () => this._OnLogout()),
+  ]);
+
+  private _OnEditProfile(): void {
+    // TODO: navigate to profile page or open a dialog
+  }
+
+  private _OnToggleTheme(): void {
+    // TODO: call your theme service once you have one
+  }
+
+  private _OnLogout(): void {
+    // TODO: call your auth service's logout method
+  }
+}

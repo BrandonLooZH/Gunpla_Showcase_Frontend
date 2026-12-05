@@ -1,0 +1,308 @@
+<div class="form-scroll-container" [style.width.rem]="_FormFields()._Width / 16" [formGroup]="_Form">
+  <!-- Tab strip (only shown in _TabMode) — scrollable row of field-group buttons -->
+  @if (_TabMode()) {
+    <div class="form-tabs-wrapper">
+      @if (canScrollLeft()) {
+        <button
+          type="button"
+          kendoButton
+          fillMode="flat"
+          rounded="full"
+          class="tab-scroll-btn tab-scroll-btn--left"
+          icon="chevron-left"
+          (click)="scrollTabs(-1)"
+          aria-label="Scroll tabs left"
+        ></button>
+      }
+
+      <div class="form-tabs" #tabsScrollContainer (scroll)="updateScrollState()">
+        @for (field of _FormFields()._Fields; track field._FieldName; let i = $index) {
+          @if (field.isVisible) {
+            <button
+              kendoButton
+              class="btn btn-primary"
+              [class.active]="activeFieldIndex() === i"
+              [class.has-error]="FieldHasErrors(field)"
+              [style.--tab-color]="field._TabColor"
+              (click)="setActiveField(i)"
+            >
+              {{ field._FieldName }}
+              @if (FieldHasErrors(field)) {
+                <span class="tab-error-dot"></span>
+              }
+            </button>
+          }
+        }
+      </div>
+
+      @if (canScrollRight()) {
+        <button
+          type="button"
+          kendoButton
+          fillMode="flat"
+          rounded="full"
+          class="tab-scroll-btn tab-scroll-btn--right"
+          icon="chevron-right"
+          (click)="scrollTabs(1)"
+          aria-label="Scroll tabs right"
+        ></button>
+      }
+    </div>
+  }
+
+  <!-- Field groups — one at a time in tab mode, all stacked otherwise -->
+  @for (field of _FormFields()._Fields; track field._FieldName; let i = $index) {
+    @if (!_TabMode() || activeFieldIndex() === i) {
+      @if (!_TabMode()) {
+        <b class="field-group-title">{{ field._FieldName }}</b>
+      }
+      <div class="field-grid">
+        @for (col of getColumns(field._FieldColumnsAmount!); track col) {
+          <div class="field-column">
+            @for (
+              content of getColumnContents(field._Contents, col - 1, field._FieldColumnsAmount!);
+              track content._FormControlName
+            ) {
+              <div class="field-item">
+                <label class="field-label">{{ content._FormFieldText }}</label>
+                <div class="field-row">
+                  <!-- Renders the right Kendo control (or custom template) for this field's type -->
+                  <div class="field-control">
+                    @if (content._FormFieldTemplate) {
+                      <ng-container
+                        *ngTemplateOutlet="
+                          content._FormFieldTemplate;
+                          context: { $implicit: getControl(content) }
+                        "
+                      />
+                    } @else {
+                      @switch (content._FormFieldType) {
+                        @case (ContentType.Text) {
+                          <kendo-textbox [formControl]="getControl(content)" />
+                        }
+                        @case (ContentType.Number) {
+                          <kendo-numerictextbox [formControl]="getControl(content)" />
+                        }
+                        @case (ContentType.Password) {
+                          <kendo-textbox [formControl]="getControl(content)" [type]="'password'" />
+                        }
+                        @case (ContentType.TextArea) {
+                          <kendo-textarea [formControl]="getControl(content)" [rows]="3" />
+                        }
+                        @case (ContentType.Dropdown) {
+                          <kendo-dropdownlist
+                            [formControl]="getControl(content)"
+                            [data]="content._FormFieldOptions ?? []"
+                            [textField]="'text'"
+                            [valueField]="'value'"
+                            [valuePrimitive]="true"
+                          />
+                        }
+                        @case (ContentType.ComboBox) {
+                          <kendo-combobox
+                            [formControl]="getControl(content)"
+                            [data]="content._FormFieldOptions ?? []"
+                            [textField]="'text'"
+                            [valueField]="'value'"
+                            [valuePrimitive]="true"
+                          />
+                        }
+                        @case (ContentType.DatePicker) {
+                          <kendo-datepicker [formControl]="getControl(content)" />
+                        }
+                        @case (ContentType.Switch) {
+                          <kendo-switch [formControl]="getControl(content)" />
+                        }
+                        @case (ContentType.Checkbox) {
+                          <input
+                            type="checkbox"
+                            kendoCheckBox
+                            [formControl]="getControl(content)"
+                          />
+                        }
+                        @case (ContentType.MaskedText) {
+                          <kendo-maskedtextbox
+                            [formControl]="getControl(content)"
+                            [mask]="content._MaskedType"
+                          ></kendo-maskedtextbox>
+                        }
+                        @case (ContentType.Multiselect) {
+                          <kendo-multiselect
+                            [formControl]="getControl(content)"
+                            [data]="content._FormFieldOptions ?? []"
+                            [textField]="'text'"
+                            [valueField]="'value'"
+                            [valuePrimitive]="true"
+                          >
+                          </kendo-multiselect>
+                        }
+                        @case (ContentType.PhotoVideo) {
+                          <!-- Photo/video field: thumbnail strip, upload button, large preview + optional crop box -->
+                          <div class="photo-upload-container">
+                            <div class="photo-thumbnails">
+                              @for (photo of getPhotos(content); track photo._Id) {
+                                <div
+                                  class="photo-thumb"
+                                  [class.photo-thumb--selected]="
+                                    getSelectedPhoto(content)?._Id === photo._Id
+                                  "
+                                  (click)="selectPhoto(content, photo)"
+                                >
+                                  <div class="photo-thumb__image">
+                                    @if (photo._MediaType === 'video') {
+                                      <video [src]="photo._Url" muted></video>
+                                      <span class="photo-thumb__play-icon">▶</span>
+                                    } @else if (photo._MediaType === 'embed') {
+                                      <div class="photo-thumb__embed-placeholder">
+                                        <span class="photo-thumb__play-icon">▶</span>
+                                      </div>
+                                    } @else {
+                                      <img [src]="photo._Url" alt="uploaded photo" />
+                                    }
+                                  </div>
+                                  @if (!isLocked(content)) {
+                                    <button
+                                      type="button"
+                                      class="photo-remove-btn"
+                                      (click)="
+                                        $event.stopPropagation(); removePhoto(content, photo)
+                                      "
+                                    >
+                                      ×
+                                    </button>
+                                  }
+                                </div>
+                              }
+                            </div>
+
+                            @if (!isLocked(content)) {
+                              <label class="photo-upload-btn">
+                                {{ getUploadLabel(content) }}
+                                <input
+                                  type="file"
+                                  [attr.accept]="getAcceptString(content)"
+                                  [attr.multiple]="allowsMultiple(content) ? true : null"
+                                  hidden
+                                  (change)="onPhotoFilesSelected(content, $event)"
+                                />
+                              </label>
+                            }
+
+                            @if (getSelectedPhoto(content); as selected) {
+                              <div
+                                class="photo-preview-large"
+                                [class.photo-preview-large--media]="
+                                  selected._MediaType === 'video' || selected._MediaType === 'embed'
+                                "
+                              >
+                                @if (selected._MediaType === 'video') {
+                                  <video [src]="selected._Url" controls></video>
+                                } @else if (selected._MediaType === 'embed') {
+                                  <iframe
+                                    [src]="getSafeEmbedUrl(selected._Url)"
+                                    frameborder="0"
+                                    allow="autoplay; encrypted-media"
+                                    allowfullscreen
+                                    class="photo-preview-embed"
+                                  ></iframe>
+                                } @else {
+                                  <div class="photo-preview-stage">
+                                    <img
+                                      [src]="selected._Url"
+                                      alt="selected photo preview"
+                                      (load)="onPreviewImageLoad(content, $event)"
+                                    />
+                                    @if (content._AllowCrop) {
+                                      <div
+                                        class="crop-box"
+                                        [class.crop-box--circle]="content._CropShape === 'circle'"
+                                        [style.left.px]="getCropBox(content).left"
+                                        [style.top.px]="getCropBox(content).top"
+                                        [style.width.px]="getCropBox(content).size"
+                                        [style.height.px]="getCropBox(content).size"
+                                        (pointerdown)="startCropMove(content, $event)"
+                                      >
+                                        <div
+                                          class="crop-resize-handle"
+                                          (pointerdown)="startCropResize(content, $event)"
+                                        ></div>
+                                      </div>
+                                    }
+                                  </div>
+                                }
+                              </div>
+                            }
+                          </div>
+                        }
+                        @case (ContentType.Label) {
+                          <span>{{ content._FormFieldValue }}</span>
+                        }
+                        @case (ContentType.URL) {
+                          @if (isLocked(content)) {
+                            @if (getControl(content).value) {
+                              <a
+                                [href]="getSafeUrl(content)"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {{ getControl(content).value }}
+                              </a>
+                            } @else {
+                              <span class="url-empty">No URL set</span>
+                            }
+                          } @else {
+                            <kendo-textarea [formControl]="getControl(content)" [rows]="3" />
+                          }
+                        }
+                      }
+                    }
+                  </div>
+                  <!-- Per-field lock toggle (only shown for fields marked _Lockable) -->
+                  @if (content._Lockable) {
+                    <button
+                      type="button"
+                      kendoButton
+                      fillMode="flat"
+                      rounded="full"
+                      class="field-lock-btn"
+                      [class.locked]="isLocked(content)"
+                      [class.permanent]="isPermanentlyLocked(content)"
+                      [disabled]="isPermanentlyLocked(content)"
+                      [icon]="isLocked(content) ? 'lock' : 'unlock'"
+                      (click)="toggleLock(content)"
+                      [attr.aria-label]="
+                        isPermanentlyLocked(content)
+                          ? 'Locked'
+                          : isLocked(content)
+                            ? 'Unlock field'
+                            : 'Lock field'
+                      "
+                    ></button>
+                  }
+                </div>
+
+                <span class="field-error field-error-slot">
+                  {{ getErrors(content)[0] }}
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- Slot for consumer-supplied extra content below the fields -->
+  <div class="form-extra">
+    <ng-content select="[form-extra-content]" />
+  </div>
+
+  <!-- Footer action buttons, supplied via _ButtonsList() -->
+  <kendo-dialog-actions class="dialog-actions">
+    @for (item of _ButtonsList(); track $index) {
+      <button kendoButton class="btn" [class]="'btn ' + item._VariantClass" (click)="item._Click()">
+        {{ item._Text }}
+      </button>
+    }
+  </kendo-dialog-actions>
+</div>

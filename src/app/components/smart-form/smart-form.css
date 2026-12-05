@@ -1,0 +1,433 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ----- Tabs ----- */
+.form-tabs-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: var(--spacing-md);
+}
+
+.form-tabs {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0; /* lets the strip shrink and scroll instead of pushing the form wider */
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.form-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.form-tabs .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.tab-scroll-btn {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-text-secondary);
+}
+
+.tab-scroll-btn:hover {
+  color: var(--color-text-primary);
+}
+.form-tabs .btn:not(.active) {
+  background-color: var(--color-bg-surface-raised);
+  color: var(--color-text-secondary);
+  box-shadow: none;
+}
+
+.form-tabs .btn.has-error {
+  box-shadow: 0 0 0 1px var(--color-error); /* hairline ring, leave px */
+}
+
+.tab-error-dot {
+  display: inline-block;
+  width: 0.375rem;
+  height: 0.375rem;
+  margin-left: 0.375rem;
+  border-radius: 50%;
+  background-color: var(--color-error);
+  box-shadow: 0 0 0.375rem rgba(163, 45, 45, 0.5);
+}
+
+/* ----- Scrollable form body ----- */
+.form-scroll-container {
+  box-sizing: border-box; /* the inline width now includes the padding */
+  max-width: 100%; /* the inline width can never push past the parent */
+  min-width: 0;
+  background: var(--color-bg-surface);
+  padding: var(--spacing-lg);
+  padding-right: calc(var(--spacing-lg) + 0.25rem); /* keeps scrollbar off the content edge */
+  max-height: 60vh; /* fallback */
+  max-height: 60dvh; /* follows the visible area on mobile */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ----- Field layout (replaces the old inline styles) ----- */
+.field-group-title {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+/* Columns wrap by themselves: each needs about 15rem, so a 3-column form
+   becomes 2 and then 1 as the container narrows. No media query needed. */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.25rem;
+  align-items: start;
+  margin-bottom: 0.875rem;
+}
+
+.field-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.field-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.field-label {
+  font-weight: bold;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.field-control {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Kendo inputs default to a fixed 12.4em width; make them fill the column.
+   Switch and checkbox are left out on purpose. */
+.field-control > kendo-textbox,
+.field-control > kendo-numerictextbox,
+.field-control > kendo-textarea,
+.field-control > kendo-dropdownlist,
+.field-control > kendo-combobox,
+.field-control > kendo-datepicker,
+.field-control > kendo-maskedtextbox,
+.field-control > kendo-multiselect {
+  width: 100%;
+  max-width: 100%;
+}
+
+.field-error-slot {
+  display: block;
+  min-height: 1.4em;
+  overflow-wrap: anywhere;
+}
+
+.form-extra {
+  margin-bottom: 1.5rem;
+}
+
+.dialog-actions {
+  flex-wrap: wrap; /* three or four buttons wrap instead of squashing */
+  row-gap: 0.5rem;
+}
+
+.form-static-text {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  padding: 0.375rem 0;
+}
+
+/* ----- Photo upload ----- */
+.photo-upload-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.photo-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.photo-thumb {
+  position: relative;
+  width: 4rem;
+  height: 4rem;
+  cursor: pointer;
+}
+
+.photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-thumb__image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--color-border-glow);
+}
+
+.photo-thumb__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-remove-btn {
+  position: absolute;
+  top: -0.125rem;
+  right: -0.125rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-error);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.photo-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-button);
+  border: 1px dashed var(--color-border-glow);
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.photo-upload-btn:hover {
+  border-color: transparent;
+  background-image:
+    linear-gradient(var(--color-bg-surface), var(--color-bg-surface)),
+    linear-gradient(
+      to right,
+      var(--color-accent) 0%,
+      var(--color-accent-2) 50%,
+      var(--color-accent-3) 100%
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+.form-tabs .btn.active {
+  animation: pulseGlow 2.4s ease-in-out infinite;
+}
+
+/* ----- Per-field lock toggle ----- */
+.field-lock-btn {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-text-secondary);
+}
+
+.field-lock-btn.locked {
+  color: var(--color-accent);
+}
+
+.field-lock-btn.permanent {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.field-lock-btn:hover:not(.permanent) {
+  color: var(--color-text-primary);
+}
+
+/* ----- Thumbnail selection + video indicator ----- */
+.photo-thumb--selected .photo-thumb__image {
+  border-color: var(--color-accent);
+  box-shadow: var(--glow-accent);
+}
+
+.photo-thumb__image video,
+.photo-preview-large video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photo-thumb__play-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 1.125rem;
+  text-shadow: 0 0 0.25rem rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.photo-thumb__embed-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-variant, #2a2a2a);
+}
+
+.photo-preview-embed {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+}
+
+/* ----- Large preview + crop box overlay ----- */
+/* No max-height here: the image already caps itself at 15rem, and a second cap
+   on the container clipped the last few px (border + padding) of the preview.
+   The 0.5rem padding gives the crop resize handle room to sit outside the
+   image without being cut off by overflow: hidden. */
+.photo-preview-large {
+  box-sizing: border-box;
+  width: min(12.5rem, 100%);
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 2px solid var(--color-accent); /* thickness stays px */
+  box-shadow: var(--glow-accent);
+  margin-top: 0.25rem;
+  background: var(--color-bg-surface-raised);
+}
+
+.photo-preview-large.photo-preview-large--media {
+  width: min(30rem, 100%);
+  padding: 0;
+}
+
+.photo-preview-large--media .photo-preview-embed {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  display: block;
+}
+
+.photo-preview-stage {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.photo-preview-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 15rem;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.crop-box {
+  position: absolute;
+  border: 2px solid var(--color-accent); /* thickness stays px */
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: var(--glow-accent);
+  cursor: move;
+  touch-action: none;
+}
+
+.crop-box--circle {
+  border-radius: 50%;
+}
+
+/* sits on the box corner; 1.25rem wide at -0.5rem reaches exactly into the
+   preview's 0.5rem padding, so it is never clipped */
+.crop-resize-handle {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -0.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--color-accent);
+  border-radius: 50%;
+  cursor: nwse-resize;
+  box-shadow: 0 0 0.375rem rgba(34, 211, 238, 0.6);
+}
+
+/* ----- Small screens ----- */
+@media (max-width: 30rem) {
+  .form-scroll-container {
+    padding: var(--spacing-md);
+    padding-right: calc(var(--spacing-md) + 0.25rem);
+  }
+}
+
+@media (max-height: 30rem) {
+  .form-scroll-container {
+    max-height: 85dvh; /* phone in landscape: 60% of the height is too little */
+  }
+}
+
+/* touch screens: bigger hit areas */
+@media (pointer: coarse) {
+  .tab-scroll-btn,
+  .field-lock-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .photo-remove-btn {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-tabs {
+    scroll-behavior: auto;
+  }
+  .form-tabs .btn.active {
+    animation: none;
+  }
+  .photo-upload-btn {
+    transition: none;
+  }
+}

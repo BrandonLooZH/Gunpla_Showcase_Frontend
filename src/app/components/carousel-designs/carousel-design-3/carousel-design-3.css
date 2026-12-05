@@ -1,0 +1,303 @@
+/* Uses the global tokens from styles.css. Tweak per instance via the --sc-* aliases. */
+:host {
+  --sc-radius: var(--radius-panel);
+  --sc-accent: var(--color-accent);
+  --sc-list-width: clamp(12rem, 24%, 18rem);
+
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 16rem;
+  /* if the parent is a flex container, fill it */
+  flex: 1;
+  align-self: stretch;
+  container-type: inline-size;
+}
+
+.showcase {
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sc-list-width);
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+}
+
+/* ================= STAGE ================= */
+.stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--sc-radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+}
+.stage.clickable {
+  cursor: pointer;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  /* fallback look when a slide has no image */
+  background: linear-gradient(135deg, var(--color-info-3), var(--color-bg-surface));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s linear 0.6s;
+}
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.slide__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.04);
+  transition: transform 6s ease-out;
+}
+.slide.active .slide__bg {
+  transform: scale(1);
+}
+
+.slide__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-bg-page) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg-page) 55%, transparent) 40%,
+    transparent 75%
+  );
+}
+
+.slide__content {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  box-sizing: border-box;
+  max-height: 100%;
+  overflow: hidden; /* was overflow-y: auto; scrollbar-width: none */
+}
+
+.slide__eyebrow {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.slide__title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: clamp(1.25rem, 4cqi, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--color-text-tertiary);
+  text-shadow: 0 0.125rem 0.75rem rgb(0 0 0 / 0.5); /* was 0 2px 12px */
+}
+
+.slide__desc {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  max-width: 60ch;
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+}
+
+.slide__desc-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
+  flex: none;
+}
+
+/* cap at 3 lines, since the stage can't scroll */
+.slide__desc span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* ================= SIDE LIST ================= */
+.list {
+  position: relative; /* offsetParent for the scroll-into-view maths */
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.list > li {
+  flex: none;
+  min-width: 0;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.item:hover {
+  background: var(--color-accent-light);
+  color: var(--color-text-primary);
+}
+.item.active {
+  background: var(--color-panel-glass);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+}
+/* the empty track the progress bar fills */
+.item.active::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.1875rem; /* was 3px */
+  background: var(--color-border);
+}
+
+.item__thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.625rem;
+  object-fit: cover;
+  background: var(--color-bg-surface-raised);
+  color: var(--sc-accent);
+  font-family: var(--font-family-display);
+  font-weight: 600;
+}
+
+.item__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* progress bar = the auto-advance timer (animationend moves to the next slide) */
+.item__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.1875rem; /* was 3px */
+  box-shadow: 0 0 0.625rem color-mix(in srgb, var(--sc-accent) 55%, transparent); /* was 10px */
+  background: var(--sc-accent);
+  transform-origin: top;
+  transform: scaleY(0);
+  animation: fill-y var(--dur) linear forwards;
+}
+.paused .item__bar {
+  animation-play-state: paused;
+}
+@keyframes fill-y {
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes fill-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: -0.125rem;
+}
+
+/* ================= NARROW SCREENS ================= */
+@container (max-width: 50rem) {
+  /* was @media (max-width: 800px) */
+  .showcase {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(12rem, 1fr) auto;
+  }
+  .list {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .list > li {
+    flex: 0 0 14rem;
+  }
+  .item.active::before {
+    inset: auto 0 0 0;
+    width: auto;
+    height: 0.1875rem; /* was 3px */
+  }
+  .item__bar {
+    inset: auto 0 0 0;
+    width: auto;
+    height: 0.1875rem; /* was 3px */
+    transform-origin: left;
+    transform: scaleX(0);
+    animation-name: fill-x;
+  }
+}
+
+@container (max-width: 30rem) {
+  .slide__content { padding: var(--spacing-md); }
+  .slide__desc { display: none; }
+  .list > li { flex-basis: 11rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide__bg {
+    transition: none;
+  }
+  .slide__bg {
+    transform: none;
+  }
+  /* no animation = no animationend = no auto-advance; the bar just shows full */
+  .item__bar {
+    animation: none;
+    transform: none;
+  }
+}

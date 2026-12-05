@@ -1,0 +1,52 @@
+<section class="showcase" [class.paused]="paused()" aria-roledescription="carousel" [attr.aria-label]="_Label()"
+  (pointerenter)="paused.set(true)" (pointerleave)="paused.set(false)" (focusin)="paused.set(true)"
+  (focusout)="paused.set(false)">
+  <div class="stage" [class.clickable]="!!current()?._OnClick" (click)="activate($event)"
+    (pointerenter)="hoverStart($event)" (pointerleave)="hoverEnd($event)">
+    @for (s of _Slides(); track $index; let i = $index) {
+    <article class="slide" [class.active]="i === index()" [attr.aria-hidden]="i !== index()">
+      @if (s._VideoPath) {
+      <video #video class="slide__bg" [attr.data-index]="i" [src]="s._VideoPath" [poster]="s._ImagePath" loop
+        playsinline></video>
+      } @else if (s._ImagePath) {
+      <img class="slide__bg" [src]="s._ImagePath" alt="" />
+      }
+      <div class="slide__shade"></div>
+
+      <div class="slide__content">
+        @if (s._Subtitle) {
+        <p class="slide__eyebrow" [style.color]="s._SubtitleColor">{{ s._Subtitle }}</p>
+        }
+
+        <h2 class="slide__title" [style.color]="s._TitleColor">{{ s._Title }}</h2>
+
+        @if (s._Description) {
+        <p class="slide__desc">
+          @if (s._DiscriptionIcon) {
+          <img class="slide__desc-icon" [src]="s._DiscriptionIcon" alt="" />
+          }
+          <span>{{ s._Description }}</span>
+        </p>
+        }
+      </div>
+    </article>
+    }
+  </div>
+
+  <ul class="list" #list>
+    @for (s of _Slides(); track $index; let i = $index) {
+    <li>
+      <button type="button" #item class="item" [class.active]="i === index()"
+        [attr.aria-current]="i === index() ? 'true' : null" (click)="select(i)">
+        <span class="item__thumb">{{ initial(s) }}</span>
+
+        <span class="item__title">{{ s._Title }}</span>
+
+        @if (i === index() && hasTimer(s)) {
+        <span class="item__bar" [style.--dur]="s._ToNextInterval + 's'" (animationend)="next()"></span>
+        }
+      </button>
+    </li>
+    }
+  </ul>
+</section>

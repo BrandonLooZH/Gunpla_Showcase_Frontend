@@ -1,0 +1,160 @@
+<div class="metric-block-container">
+  @for (block of _MetricBlocks(); track $index) {
+    @if (block._MetricBlockType === E_MetricBlockType.summarizedMetricBlock) {
+      @if (asSummarized(block._Value)._DisplayText !== '') {
+        <div
+          class="metric-card summarized-metric-block"
+          [class.is-clickable]="!!block._OnClick"
+          (click)="handleClick(block)"
+          (mouseenter)="handleHover(block)"
+          (mouseleave)="handleHoverEnd(block)"
+          [style.grid-column]="gridColumn(block)"
+          [style.grid-row]="gridRow(block)"
+          [style.background]="block._BackgroundColor || 'var(--color-panel-glass)'"
+        >
+          <div class="summarized-metric-block__top">
+            @if (block._Icon && block._ShowIcon) {
+              <span
+                class="avatar avatar--medium"
+                [style.background-color]="block._IconBackgroundColor || 'var(--color-accent)'"
+              >
+                <span class="k-icon k-font-icon {{ block._Icon }}"></span>
+              </span>
+            } @else {
+              <span
+                class="avatar avatar--medium"
+                [style.background-color]="block._IconBackgroundColor || 'var(--color-accent)'"
+              >
+                {{ block._ResolvedInitials }}
+              </span>
+            }
+            <!-- NOTE: your original had extra attributes here ("...") -> re-add them -->
+            <div class="summarized-metric-block__title">
+              {{ block._Title }}
+            </div>
+          </div>
+
+          @if (block._Photo && block._ShowPhoto) {
+            <div class="summarized-metric-block__photo-wrapper">
+              <span class="avatar metric-photo-avatar">
+                <img [src]="block._ResolvedPhoto" alt="" />
+              </span>
+            </div>
+          }
+
+          <div
+            class="summarized-metric-block__value"
+            [style.color]="asSummarized(block._Value)._DisplayTextColor"
+            [style.font-size]="asSummarized(block._Value)._DisplayTextSize"
+          >
+            {{ asSummarized(block._Value)._DisplayText }}
+          </div>
+
+          @if (actionsTemplate(); as tpl) {
+            <div class="metric-block__actions" (click)="$event.stopPropagation()">
+              <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+            </div>
+          }
+        </div>
+      }
+    } @else if (block._MetricBlockType === E_MetricBlockType.listedMetricBlock) {
+      @if (asListed(block._Value) && asListed(block._Value).length > 0) {
+        <div
+          class="metric-card metric-block-list"
+          [class.is-clickable]="!!block._OnClick"
+          (click)="handleClick(block)"
+          (mouseenter)="handleHover(block)"
+          (mouseleave)="handleHoverEnd(block)"
+          [style.grid-column]="gridColumn(block)"
+          [style.grid-row]="gridRow(block)"
+          [style.background]="block._BackgroundColor || 'var(--color-panel-glass)'"
+        >
+          <div class="metric-block-list__header">
+            <span [style.font-size]="block._TitleSize" style="font-weight: bold">{{
+              block._Title
+            }}</span>
+            <span class="metric-block-list__badge">{{ asListed(block._Value).length }}</span>
+          </div>
+          <div class="metric-block-list__body">
+            @for (item of asListed(block._Value); track $index) {
+              <div class="metric-block-list__item">
+                <div class="avatar-with-badge">
+                  @if (item._Icon && item._ShowIcon) {
+                    <span
+                      class="avatar avatar--medium"
+                      [style.background-color]="item._IconBackgroundColor || 'var(--color-accent)'"
+                      [style.color]="item._IconColor || 'var(--color-accent-2)'"
+                    >
+                      <span class="k-icon k-font-icon {{ item._Icon }}"></span>
+                    </span>
+                  } @else {
+                    <span
+                      class="status-dot"
+                      [style.background]="item._IconColor || 'var(--color-accent)'"
+                    ></span>
+                  }
+                  @if (item._Photo && block._ShowPhoto && item._Icon && block._ShowIcon) {
+                    <span class="avatar-badge">
+                      <span
+                        class="avatar avatar--small"
+                        [style.background-color]="
+                          item._IconBackgroundColor || 'var(--color-accent)'
+                        "
+                        [style.color]="item._IconColor || 'var(--color-accent-2)'"
+                      >
+                        <span class="k-icon k-font-icon {{ item._Icon }}"></span>
+                      </span>
+                    </span>
+                  }
+                </div>
+                <div>
+                  <div class="metric-block-list__item-name" [style.color]="item._LabelColor">
+                    {{ item._Label }}
+                  </div>
+                  @if (item._SubLabel) {
+                    <div
+                      class="metric-block-list__item-content"
+                      [style.color]="item._SubLabelColor"
+                    >
+                      {{ item._SubLabel }}
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          @if (actionsTemplate(); as tpl) {
+            <div class="metric-block__actions" (click)="$event.stopPropagation()">
+              <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+            </div>
+          }
+        </div>
+      }
+    } @else if (block._MetricBlockType === E_MetricBlockType.customMetricBlock) {
+      <div
+        class="metric-card custom-metric-block"
+        [class.is-clickable]="!!block._OnClick"
+        (click)="handleClick(block)"
+        [style.grid-column]="gridColumn(block)"
+        [style.grid-row]="gridRow(block)"
+        [style.background]="block._BackgroundColor || 'var(--color-panel-glass)'"
+      >
+        <div class="custom-metric-block__body">
+          <div class="custom-metric-block__title">
+            <span [style.font-size]="block._TitleSize" style="font-weight: bold">
+              {{ block._Title }}
+            </span>
+          </div>
+          <ng-container
+            *ngTemplateOutlet="block._CustomTemplate ?? null; context: { $implicit: block._Value }"
+          />
+        </div>
+        @if (actionsTemplate(); as tpl) {
+          <div class="metric-block__actions" (click)="$event.stopPropagation()">
+            <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

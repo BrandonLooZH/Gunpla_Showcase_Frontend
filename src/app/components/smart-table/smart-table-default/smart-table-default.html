@@ -1,0 +1,186 @@
+<div class="dashboard-container">
+  <!-- Topbar -->
+  <div class="topbar">
+    <span class="title">{{ _TableTitle() }}</span>
+    <span class="spacer"></span>
+
+    <div style="flex-direction: row; display: flex; gap: 10px">
+      @for (item of _ButtonsList(); track $index) {
+        <button kendoButton class="btn btn-primary" (click)="item._Click()">
+          {{ item._Text }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="main-content">
+    @if (_CanShowDataAmount()) {
+      <div class="data-amount-dropdown">
+        <kendo-dropdownlist
+          [data]="_ShowDataAmountList"
+          [value]="_SelectedDataAmount()"
+          style="width: 18.75rem"
+          (valueChange)="_SelectedDataAmount.set($event)"
+        ></kendo-dropdownlist>
+      </div>
+      <br />
+    }
+
+    <div class="table-wrap" [style.width]="_TableWidth()">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              @if (_CanShowBatchCheckbox()) {
+                <th class="col-check">
+                  <input
+                    type="checkbox"
+                    class="k-checkbox"
+                    aria-label="Select all rows"
+                    [checked]="_AllSelected()"
+                    (change)="toggleSelectAll($any($event.target).checked)"
+                  />
+                </th>
+              }
+
+              @for (col of _DisplayData(); track $index) {
+                <th [attr.aria-sort]="ariaSort(col._ColumnValue)">
+                  @if (col._ColumnValue) {
+                    <button type="button" class="sort-btn" (click)="toggleSort(col._ColumnValue)">
+                      <span>{{ col._ColumnName }}</span>
+                      @if (sortDir(col._ColumnValue); as dir) {
+                        <span class="sort-mark">
+                          {{ dir === 'asc' ? '▲' : '▼' }}
+                          @if (_Sort().length > 1) {
+                            <sup>{{ sortIndex(col._ColumnValue) + 1 }}</sup>
+                          }
+                        </span>
+                      }
+                    </button>
+                  } @else {
+                    {{ col._ColumnName }}
+                  }
+                </th>
+              }
+
+              @if (_CanShowMoreAction()) {
+                <th class="col-action">Action</th>
+              }
+            </tr>
+
+            @if (_CanFilter()) {
+              <tr class="filter-row">
+                @if (_CanShowBatchCheckbox()) {
+                  <th></th>
+                }
+                @for (col of _DisplayData(); track $index) {
+                  <th>
+                    @if (col._ColumnValue) {
+                      <input
+                        class="filter-input"
+                        type="text"
+                        placeholder="Filter"
+                        [attr.aria-label]="'Filter ' + col._ColumnName"
+                        [value]="filterValue(col._ColumnValue)"
+                        (input)="setFilter(col._ColumnValue, $any($event.target).value)"
+                      />
+                    }
+                  </th>
+                }
+                @if (_CanShowMoreAction()) {
+                  <th></th>
+                }
+              </tr>
+            }
+          </thead>
+
+          <tbody>
+            @for (row of _PageRows(); track row.id ?? $index) {
+              <tr>
+                @if (_CanShowBatchCheckbox()) {
+                  <td class="col-check">
+                    <input
+                      type="checkbox"
+                      class="k-checkbox"
+                      aria-label="Select row"
+                      [checked]="isSelected(row.id)"
+                      (change)="toggleSelect(row.id, $any($event.target).checked)"
+                    />
+                  </td>
+                }
+
+                @for (col of _DisplayData(); track $index) {
+                  <td>
+                    @if (col._Template) {
+                      <ng-container
+                        *ngTemplateOutlet="col._Template; context: { $implicit: row }"
+                      ></ng-container>
+                    } @else {
+                      {{ getValue(row, col._ColumnValue) }}
+                    }
+                  </td>
+                }
+
+                @if (_CanShowMoreAction()) {
+                  <td class="col-action">
+                    <button kendoButton fillMode="flat" (click)="openMenu($event, row)">
+                      <kendo-icon [class]="_MoreActionClass()"></kendo-icon>
+                    </button>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td class="empty" [attr.colspan]="_ColumnCount()">No matching records</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <span class="pager-info">
+          {{ _RangeFrom() }}–{{ _RangeTo() }} of {{ _Processed().length }}
+        </span>
+        <div class="pager-buttons">
+          <button
+            kendoButton
+            class="btn btn-secondary btn-sm"
+            [disabled]="_CurrentPage() === 1"
+            (click)="goToPage(_CurrentPage() - 1)"
+          >
+            Previous
+          </button>
+          @for (p of _PageButtons(); track p) {
+            <button
+              kendoButton
+              class="btn btn-sm"
+              [class.btn-primary]="p === _CurrentPage()"
+              [class.btn-secondary]="p !== _CurrentPage()"
+              [attr.aria-current]="p === _CurrentPage() ? 'page' : null"
+              (click)="goToPage(p)"
+            >
+              {{ p }}
+            </button>
+          }
+          <button
+            kendoButton
+            class="btn btn-secondary btn-sm"
+            [disabled]="_CurrentPage() === _TotalPages()"
+            (click)="goToPage(_CurrentPage() + 1)"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-action-menu
+    [items]="_MenuItems()"
+    [position]="menuPosition()"
+    [visible]="menuVisible()"
+    (close)="closeMenu()"
+  >
+  </app-action-menu>
+</div>

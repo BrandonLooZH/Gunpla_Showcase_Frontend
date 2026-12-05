@@ -1,0 +1,58 @@
+<div class="layout">
+  <header class="main-nav">
+    <a class="main-nav__brand" [routerLink]="_HomeLink">
+      <span class="main-nav__logo k-font-icon nav-icon" [ngClass]="_LogoIcon"></span>
+      <span class="main-nav__brand-text">{{ _BrandTitle }}</span>
+    </a>
+
+    <nav class="main-nav__links" aria-label="Main">
+      @for (path of _Paths; track path._Path) {
+        <a [routerLink]="path._Path" routerLinkActive="active" [attr.title]="path._Title">
+          <span class="k-font-icon nav-icon" [ngClass]="path._Icon"></span>
+          <span class="nav-label">{{ path._Title }}</span>
+        </a>
+      }
+    </nav>
+
+    <button
+      type="button"
+      class="main-nav__user"
+      aria-haspopup="menu"
+      kendoPopoverAnchor
+      [popover]="userPopover"
+      (click)="_ToggleMenu()"
+    >
+      @if (_User().avatarUrl) {
+        <img class="main-nav__avatar" [src]="_User().avatarUrl" [alt]="_User().name" />
+      } @else {
+        <span class="main-nav__avatar">{{ _UserInitial() }}</span>
+      }
+      <span class="main-nav__user-text">
+        <strong>{{ _User().name }}</strong>
+        <small>{{ _User().role }}</small>
+      </span>
+      <span class="main-nav__chevron k-font-icon nav-icon" [ngClass]="_ChevronIcon"></span>
+    </button>
+
+    <kendo-popover #userPopover position="bottom">
+      <ng-template kendoPopoverBodyTemplate>
+        <ul class="user-menu">
+          @for (item of _MenuItems(); track item._Id) {
+            @if (item._ToPublic) {
+              <li (click)="_SelectItem(item)">
+                <span class="k-font-icon nav-icon" [ngClass]="item._Icon"></span>
+                {{ item._Label }}
+              </li>
+            }
+          }
+        </ul>
+      </ng-template>
+    </kendo-popover>
+  </header>
+
+  <div class="tricolor-bar"></div>
+
+  <main class="layout__content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
