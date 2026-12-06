@@ -3,8 +3,11 @@
    Relies on the Gundam theme tokens and the global .tricolor-bar class.
    The active link also gets the global pulse from styles.scss
    (.main-nav a.active).
+   Sections: 1 Layout shell · 2 Top bar · 3 Links · 4 Split nav item
+             5 User button · 6 Popovers · 7 Narrow screens
    ===================================================================== */
 
+/* ================= 1. LAYOUT SHELL ================= */
 .layout {
   display: flex;
   flex-direction: column;
@@ -22,7 +25,7 @@
   flex-shrink: 0;
 }
 
-/* ================= TOP BAR ================= */
+/* ================= 2. TOP BAR ================= */
 .main-nav {
   flex-shrink: 0;
   z-index: 2;
@@ -55,7 +58,7 @@
   color: var(--color-accent);
 }
 
-/* ----- Links ----- */
+/* ================= 3. LINKS ================= */
 .main-nav__links {
   display: flex;
   gap: 0.5rem;
@@ -66,6 +69,11 @@
 }
 
 .main-nav__links::-webkit-scrollbar {
+  display: none;
+}
+
+/* the popover host is empty, so don't let it add a flex gap */
+.main-nav__links kendo-popover {
   display: none;
 }
 
@@ -103,7 +111,58 @@
   color: inherit; /* Kendo font icons render via currentColor */
 }
 
-/* ----- User button ----- */
+/* ================= 4. SPLIT NAV ITEM (link + dropdown chevron) ================= */
+.main-nav__links .nav-split {
+  display: inline-flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  border-radius: var(--radius-button);
+  color: var(--color-text-secondary);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+/* the wrapper draws the highlight, so the inner link stays transparent */
+.main-nav__links .nav-split a,
+.main-nav__links .nav-split a:hover,
+.main-nav__links .nav-split a.active {
+  background: transparent;
+  box-shadow: none;
+  animation: none; /* cancels the global active-link pulse on the inner link */
+  color: inherit;
+  padding-right: 0.5rem;
+  border-radius: var(--radius-button) 0 0 var(--radius-button);
+}
+
+.main-nav__links .nav-split__toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.75rem 0 0.25rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 0 var(--radius-button) var(--radius-button) 0;
+}
+
+.main-nav__links .nav-split__toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.main-nav__links .nav-split:hover {
+  background: var(--color-accent-light);
+  color: var(--color-text-primary);
+}
+
+.main-nav__links .nav-split:has(a.active),
+.main-nav__links .nav-split.nav-split--active {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+/* ================= 5. USER BUTTON ================= */
 .main-nav__user {
   display: flex;
   align-items: center;
@@ -117,6 +176,11 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.main-nav__user:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .main-nav__avatar {
@@ -156,36 +220,50 @@ img.main-nav__avatar {
   color: var(--color-text-secondary);
 }
 
-.main-nav__user:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+/* ================= 6. POPOVERS ================= */
+
+/* ----- Nav dropdown ----- */
+.nav-dropdown {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
 }
 
-/* ----- Narrow screens: links become icon-only, brand and user text hide ----- */
-@media (max-width: 700px) {
-  .main-nav {
-    padding: 0.5rem 0.75rem;
-  }
-  .main-nav__brand-text,
-  .main-nav__user-text,
-  .main-nav__chevron {
-    display: none;
-  }
-  .main-nav__user {
-    padding-left: 0.5rem;
-  }
+.nav-dropdown a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--radius-input);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
-@media (max-width: 500px) {
-  .nav-label {
-    display: none;
-  }
-  .main-nav__links a {
-    padding: 0.5rem;
-  }
+.nav-dropdown a:hover {
+  background: var(--color-accent-light);
+  color: var(--color-text-primary);
 }
 
-/* ----- User menu popover ----- */
+.nav-dropdown a.active {
+  color: var(--color-accent);
+}
+
+/* hover-opened dropdowns: no focus ring on the auto-focused first item
+   (the service sets body.nav-hover-open and clears it on any key press) */
+.nav-dropdown--mouse a,
+.nav-dropdown--mouse a:focus,
+.nav-dropdown--mouse a:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* ----- User menu ----- */
 .user-menu {
   list-style: none;
   margin: 0;
@@ -211,4 +289,38 @@ img.main-nav__avatar {
 .user-menu li:hover {
   background: var(--color-accent-light);
   color: var(--color-text-primary);
+}
+
+/* ================= 7. NARROW SCREENS ================= */
+/* brand and user text hide */
+@media (max-width: 700px) {
+  .main-nav {
+    padding: 0.5rem 0.75rem;
+  }
+  .main-nav__brand-text,
+  .main-nav__user-text,
+  .main-nav__chevron {
+    display: none;
+  }
+  .main-nav__user {
+    padding-left: 0.5rem;
+  }
+}
+
+/* links become icon-only, so the split item tightens to match */
+@media (max-width: 500px) {
+  .nav-label {
+    display: none;
+  }
+  .main-nav__links a {
+    padding: 0.5rem;
+  }
+  .main-nav__links .nav-split a,
+  .main-nav__links .nav-split a:hover,
+  .main-nav__links .nav-split a.active {
+    padding: 0.5rem 0.25rem 0.5rem 0.5rem;
+  }
+  .main-nav__links .nav-split__toggle {
+    padding: 0 0.5rem 0 0.125rem;
+  }
 }

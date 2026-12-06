@@ -1,19 +1,30 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { ICONS } from '../components/icons';
-import { Router } from '@angular/router';
 
+// ================= Nav items =================
 export class C_PageRoute {
   _Path: string;
   _Title: string;
   _Icon: string;
+  _CanShow: boolean = true;
+  _DropdownRoutes: C_PageRoute[] = [];
 
-  constructor(path: string, title: string, icon: string) {
+  constructor(
+    path: string,
+    title: string,
+    icon: string,
+    canShow: boolean = true,
+    dropdownRoutes: C_PageRoute[] = [],
+  ) {
     this._Path = path;
     this._Title = title;
     this._Icon = icon;
+    this._CanShow = canShow;
+    this._DropdownRoutes = dropdownRoutes;
   }
 }
 
+// ================= User menu =================
 export class C_SettingsOption {
   constructor(
     public _Id: string,
@@ -43,4 +54,18 @@ export class SettingsOptionsService {
   private _OnLogout(): void {
     // TODO: call your auth service's logout method
   }
+}
+
+export interface NavUser {
+  name: string;
+  role: string;
+  avatarUrl: string;
+}
+
+// ================= Popovers =================
+/** Minimal shape of Kendo's PopoverAnchorDirective that the nav code uses */
+export interface PopoverAnchorLike {
+  show(): void;
+  hide(): void;
+  toggle(): void;
 }

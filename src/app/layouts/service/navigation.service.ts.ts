@@ -1,23 +1,46 @@
-import { Injectable, computed, effect, signal } from '@angular/core';
+import { Injectable, Type, computed, effect, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  C_PageRoute,
+  C_SettingsOption,
+  NavUser,
+  PopoverAnchorLike,
+  SettingsOptionsService,
+} from '../navigation.model';
+import { LoginServices } from '../../components/login/service/login-services.services';
 
 export type NavPosition = 'top' | 'bottom' | 'left' | 'right';
 
-const STORAGE_KEY = 'nav-position';
-const VALID: NavPosition[] = ['top', 'bottom', 'left', 'right'];
+const POSITION_KEY = 'nav-position';
 const COLLAPSE_KEY = 'nav-collapsed';
+const VALID_POSITIONS: NavPosition[] = ['top', 'bottom', 'left', 'right'];
 
 @Injectable({ providedIn: 'root' })
 export class NavigationService {
-  _Position = signal<NavPosition>(this._Load());
+  private _Router = inject(Router);
+  private _SettingsService = inject(SettingsOptionsService);
+  private _LoginServices = inject(LoginServices);
 
+  // =====================================================================
+  // Setup: every layout calls this once from ngOnInit
+  // =====================================================================
+  _InitLayout(layout: Type<unknown>): void {
+    this._LoadPaths(layout);
+    this._InitUser();
+  }
+
+  // =====================================================================
+  // Layout state: position and collapsed rail
+  // =====================================================================
+  _Position = signal<NavPosition>(this._LoadPosition());
   _IsVertical = computed(() => this._Position() === 'left' || this._Position() === 'right');
 
   _Collapsed = signal<boolean>(localStorage.getItem(COLLAPSE_KEY) === 'true');
   /** Only meaningful for left/right; top/bottom ignore it */
   _IsCollapsed = computed(() => this._IsVertical() && this._Collapsed());
 
-  /** Popover should open away from the nav, toward the content */
-  _PopoverPosition = computed<'top' | 'bottom' | 'left' | 'right'>(() => {
+  /** Popovers open away from the nav, toward the content */
+  _PopoverPosition = computed<NavPosition>(() => {
     switch (this._Position()) {
       case 'top':
         return 'bottom';
@@ -31,7 +54,7 @@ export class NavigationService {
   });
 
   constructor() {
-    effect(() => localStorage.setItem(STORAGE_KEY, this._Position()));
+    effect(() => localStorage.setItem(POSITION_KEY, this._Position()));
     effect(() => localStorage.setItem(COLLAPSE_KEY, String(this._Collapsed())));
   }
 
@@ -43,8 +66,156 @@ export class NavigationService {
     this._Collapsed.update((v) => !v);
   }
 
-  private _Load(): NavPosition {
-    const saved = localStorage.getItem(STORAGE_KEY) as NavPosition | null;
-    return saved && VALID.includes(saved) ? saved : 'top';
+  private _LoadPosition(): NavPosition {
+    const saved = localStorage.getItem(POSITION_KEY) as NavPosition | null;
+    return saved && VALID_POSITIONS.includes(saved) ? saved : 'top';
   }
+
+  // =====================================================================
+  // Nav items: built from the layout's child routes (those with data.title)
+  // =====================================================================
+  _Paths = signal<C_PageRoute[]>([]);
+
+  private _LoadPaths(layout: Type<unknown>): void {
+    const children = this._Router.config.find((r) => r.component === layout)?.children ?? [];
+
+    this._Paths.set(
+      children
+        .filter((c) => !!c.data?.['title'])
+        .map(
+          (c) =>
+            new C_PageRoute(
+              c.path ?? '',
+              c.data?.['title'],
+              c.data?.['icon'],
+              c.data?.['canShow'] ?? true,
+              (c.data?.['dropdown'] ?? []).map(
+                (d: any) => new C_PageRoute(d.path, d.title, d.icon, d.canShow ?? true),
+              ),
+            ),
+        ),
+    );
+  }
+
+  /**
+   * True when the current page is one of the route's dropdown pages.
+   * Dropdown targets that are also top-level nav items are skipped, since those
+   * already have their own button to highlight.
+   */
+  _IsDropdownActive(route: C_PageRoute): boolean {
+    const topLevel = this._Paths();
+    return route._DropdownRoutes.some(
+      (d) =>
+        !topLevel.some((p) => p._Path === d._Path) &&
+        this._Router.isActive('/' + d._Path, {
+          paths: 'exact',
+          queryParams: 'ignored',
+          fragment: 'ignored',
+          matrixParams: 'ignored',
+        }),
+    );
+  }
+
+  // =====================================================================
+  // User + user menu
+  // =====================================================================
+  _User = signal<NavUser>({ name: 'Guest', role: 'Guest', avatarUrl: '' });
+  _UserInitial = computed(() => this._User().name.charAt(0).toUpperCase());
+  _MenuItems = this._SettingsService._Options;
+
+  private _InitUser(): void {
+    // Menu items are looked up by id, so reordering the menu can't break this
+    const item = (id: string) => this._MenuItems().find((i) => i._Id === id);
+
+    const profile = item('profile');
+    if (profile) profile._ToPublic = !this._LoginServices.isGuest;
+
+    const logout = item('logout');
+    if (logout) {
+      logout._Action = () => {
+        this._LoginServices.logout();
+        this._Router.navigate(['/login']);
+      };
+    }
+
+    // A guest has no token: decoding returns null, so fall back to "Guest"
+    const payload = this._DecodeToken(localStorage.getItem('access_token') ?? '');
+    this._User.set({
+      name: payload?.name || 'Guest',
+      role: payload?.role || 'Guest',
+      avatarUrl: '',
+    });
+  }
+
+  _ToggleUserMenu(menu: PopoverAnchorLike): void {
+    menu.toggle();
+  }
+
+  _SelectMenuItem(item: C_SettingsOption, menu: PopoverAnchorLike): void {
+    item._Action();
+    menu.hide();
+  }
+
+  private _DecodeToken(token: string): any | null {
+    try {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(base64));
+    } catch {
+      return null;
+    }
+  }
+
+  // =====================================================================
+  // Hover dropdowns: one open at a time, closes after a short grace period
+  // =====================================================================
+  _HoverDelay = 250; // ms the mouse may be outside before it closes
+
+  private _OpenAnchor: PopoverAnchorLike | null = null;
+  private _CloseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Mouse enters the nav item (or its dropdown) */
+  _HoverEnter(anchor: PopoverAnchorLike, e: PointerEvent): void {
+    if (e.pointerType !== 'mouse') return; // taps fire hover events too; ignore them
+    this._CancelClose();
+    if (this._OpenAnchor && this._OpenAnchor !== anchor) this._OpenAnchor.hide();
+    this._OpenAnchor = anchor;
+    anchor.show();
+    this._MarkHoverOpen();
+  }
+
+  /** Mouse leaves the nav item (or its dropdown) */
+  _HoverLeave(e: PointerEvent): void {
+    if (e.pointerType !== 'mouse') return;
+    this._CancelClose();
+    this._CloseTimer = setTimeout(() => this._CloseNow(), this._HoverDelay);
+  }
+
+  /** Mouse reached the dropdown in time, so keep it open */
+  _CancelClose(): void {
+    if (this._CloseTimer) clearTimeout(this._CloseTimer);
+    this._CloseTimer = null;
+  }
+
+  /** Closes immediately, e.g. when a dropdown link is clicked */
+  _CloseNow(): void {
+    this._CancelClose();
+    this._OpenAnchor?.hide();
+    this._OpenAnchor = null;
+    this._ClearHoverOpen();
+  }
+
+  /** True while a dropdown was opened by mouse; templates bind a class to this to hide the focus ring */
+  _HoverOpen = signal(false);
+
+  // Kendo focuses the first dropdown item on open. While a dropdown was opened by mouse,
+  // the focus ring is hidden; any key press brings it back for keyboard users.
+  private _MarkHoverOpen(): void {
+    this._HoverOpen.set(true);
+    document.addEventListener('keydown', this._ClearHoverOpen, true);
+  }
+
+  private _ClearHoverOpen = (): void => {
+    this._HoverOpen.set(false);
+    document.removeEventListener('keydown', this._ClearHoverOpen, true);
+  };
 }

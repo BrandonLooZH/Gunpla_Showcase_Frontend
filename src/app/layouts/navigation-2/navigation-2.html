@@ -1,4 +1,5 @@
 <div class="layout">
+  <!-- ================= TOP BAR ================= -->
   <header class="main-nav">
     <a class="main-nav__brand" [routerLink]="_HomeLink">
       <span class="main-nav__logo k-font-icon nav-icon" [ngClass]="_LogoIcon"></span>
@@ -6,30 +7,62 @@
     </a>
 
     <nav class="main-nav__links" aria-label="Main">
-      @for (path of _Paths; track path._Path) {
-        <a [routerLink]="path._Path" routerLinkActive="active" [attr.title]="path._Title">
+      @for (path of _NavLayout._Paths(); track path._Path) {
+      @if (path._CanShow) {
+      @if (path._DropdownRoutes.length) {
+      <!-- Split item: label links to its own page, the whole pill opens the dropdown on hover -->
+      <div class="nav-split" [class.nav-split--active]="_NavLayout._IsDropdownActive(path)"
+        (pointerenter)="_NavLayout._HoverEnter(anchor, $event)" (pointerleave)="_NavLayout._HoverLeave($event)">
+        <a [routerLink]="path._Path" routerLinkActive="active" [attr.title]="path._Title"
+          (click)="_NavLayout._CloseNow()">
           <span class="k-font-icon nav-icon" [ngClass]="path._Icon"></span>
           <span class="nav-label">{{ path._Title }}</span>
         </a>
+        <button type="button" class="nav-split__toggle" [attr.aria-label]="path._Title + ' menu'" kendoPopoverAnchor
+          #anchor="kendoPopoverAnchor" [popover]="dd">
+          <span class="k-font-icon nav-icon" [ngClass]="'k-i-arrow-chevron-down'"></span>
+        </button>
+      </div>
+
+      <kendo-popover #dd position="bottom">
+        <ng-template kendoPopoverBodyTemplate>
+          <ul class="nav-dropdown" [class.nav-dropdown--mouse]="_NavLayout._HoverOpen()"
+            (pointerenter)="_NavLayout._CancelClose()" (pointerleave)="_NavLayout._HoverLeave($event)">
+            @for (sub of path._DropdownRoutes; track sub._Path) {
+            @if (sub._CanShow) {
+            <li>
+              <a [routerLink]="sub._Path" routerLinkActive="active" (click)="_NavLayout._CloseNow()">
+                <span class="k-font-icon nav-icon" [ngClass]="sub._Icon"></span>
+                {{ sub._Title }}
+              </a>
+            </li>
+            }
+            }
+          </ul>
+        </ng-template>
+      </kendo-popover>
+      } @else {
+      <!-- Plain link -->
+      <a [routerLink]="path._Path" routerLinkActive="active" [attr.title]="path._Title">
+        <span class="k-font-icon nav-icon" [ngClass]="path._Icon"></span>
+        <span class="nav-label">{{ path._Title }}</span>
+      </a>
+      }
+      }
       }
     </nav>
 
-    <button
-      type="button"
-      class="main-nav__user"
-      aria-haspopup="menu"
-      kendoPopoverAnchor
-      [popover]="userPopover"
-      (click)="_ToggleMenu()"
-    >
-      @if (_User().avatarUrl) {
-        <img class="main-nav__avatar" [src]="_User().avatarUrl" [alt]="_User().name" />
+    <!-- User menu -->
+    <button type="button" class="main-nav__user" aria-haspopup="menu" kendoPopoverAnchor
+      #userAnchor="kendoPopoverAnchor" [popover]="userPopover" (click)="_NavLayout._ToggleUserMenu(userAnchor)">
+      @if (_NavLayout._User().avatarUrl) {
+      <img class="main-nav__avatar" [src]="_NavLayout._User().avatarUrl" [alt]="_NavLayout._User().name" />
       } @else {
-        <span class="main-nav__avatar">{{ _UserInitial() }}</span>
+      <span class="main-nav__avatar">{{ _NavLayout._UserInitial() }}</span>
       }
       <span class="main-nav__user-text">
-        <strong>{{ _User().name }}</strong>
-        <small>{{ _User().role }}</small>
+        <strong>{{ _NavLayout._User().name }}</strong>
+        <small>{{ _NavLayout._User().role }}</small>
       </span>
       <span class="main-nav__chevron k-font-icon nav-icon" [ngClass]="_ChevronIcon"></span>
     </button>
@@ -37,13 +70,13 @@
     <kendo-popover #userPopover position="bottom">
       <ng-template kendoPopoverBodyTemplate>
         <ul class="user-menu">
-          @for (item of _MenuItems(); track item._Id) {
-            @if (item._ToPublic) {
-              <li (click)="_SelectItem(item)">
-                <span class="k-font-icon nav-icon" [ngClass]="item._Icon"></span>
-                {{ item._Label }}
-              </li>
-            }
+          @for (item of _NavLayout._MenuItems(); track item._Id) {
+          @if (item._ToPublic) {
+          <li (click)="_NavLayout._SelectMenuItem(item, userAnchor)">
+            <span class="k-font-icon nav-icon" [ngClass]="item._Icon"></span>
+            {{ item._Label }}
+          </li>
+          }
           }
         </ul>
       </ng-template>
