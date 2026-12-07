@@ -15,31 +15,17 @@ export const routes: Routes = [
     component: Navigation2,
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-      { path: 'dashboard', component: Dashboard, data: { title: 'Dashboard',  canShow: false } },
+      { path: 'dashboard', component: Dashboard, data: { title: 'Dashboard', canShow: false } },
       // add more pages here, each with its own unique path
       {
         path: 'grades',
         component: Grades,
-        data: {
-          title: 'Grades',
-          dropdown: [
-            { path: 'grades', title: 'EG' },
-            { path: 'grades', title: 'HG' },
-            { path: 'grades', title: 'RG' },
-          ],
-        },
+        data: { title: 'Grades', dropdownSource: 'grades' },
       },
       {
         path: 'series',
         component: Series,
-        data: {
-          title: 'Series',
-          dropdown: [
-            { path: 'series', title: 'UC' },
-            { path: 'series', title: '00' },
-            { path: 'series', title: 'Build Fighter' },
-          ],
-        },
+        data: { title: 'Series', dropdownSource: 'series' },
       },
       { path: 'gunpla', component: Gunpla, data: { title: 'Gunpla' } },
     ],

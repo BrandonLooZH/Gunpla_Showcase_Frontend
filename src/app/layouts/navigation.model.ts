@@ -8,19 +8,22 @@ export class C_PageRoute {
   _Icon: string;
   _CanShow: boolean = true;
   _DropdownRoutes: C_PageRoute[] = [];
+  _QueryParams?: Record<string, string | number>;
 
   constructor(
     path: string,
     title: string,
-    icon: string,
+    icon: string = '',
     canShow: boolean = true,
     dropdownRoutes: C_PageRoute[] = [],
+    queryParams?: Record<string, string | number>,
   ) {
     this._Path = path;
     this._Title = title;
     this._Icon = icon;
     this._CanShow = canShow;
     this._DropdownRoutes = dropdownRoutes;
+    this._QueryParams = queryParams;
   }
 }
 

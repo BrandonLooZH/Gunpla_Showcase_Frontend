@@ -8,6 +8,9 @@ import {
   SettingsOptionsService,
 } from '../navigation.model';
 import { LoginServices } from '../../components/login/service/login-services.services';
+import { GradesService } from '../../services/grades.service';
+import { SeriesService } from '../../services/series.service';
+import { NotificationService } from '../../components/notification/Service/notification.service';
 
 export type NavPosition = 'top' | 'bottom' | 'left' | 'right';
 
@@ -20,12 +23,16 @@ export class NavigationService {
   private _Router = inject(Router);
   private _SettingsService = inject(SettingsOptionsService);
   private _LoginServices = inject(LoginServices);
+  private _GradesService = inject(GradesService);
+  private _SeriesService = inject(SeriesService);
+  private _Notification = inject(NotificationService);
 
   // =====================================================================
   // Setup: every layout calls this once from ngOnInit
   // =====================================================================
   _InitLayout(layout: Type<unknown>): void {
     this._LoadPaths(layout);
+    this._LoadDropdownData();
     this._InitUser();
   }
 
@@ -74,12 +81,65 @@ export class NavigationService {
   // =====================================================================
   // Nav items: built from the layout's child routes (those with data.title)
   // =====================================================================
-  _Paths = signal<C_PageRoute[]>([]);
+  private _BaseRoutes = signal<C_PageRoute[]>([]);
+  private _DropdownSources = new Map<string, 'grades' | 'series'>();
+
+  // rebuilt automatically whenever grades or series change
+  _Paths = computed(() =>
+    this._BaseRoutes().map((route) => {
+      const source = this._DropdownSources.get(route._Path);
+      return source
+        ? new C_PageRoute(
+            route._Path,
+            route._Title,
+            route._Icon,
+            route._CanShow,
+            this._BuildDropdown(source),
+          )
+        : route;
+    }),
+  );
+
+  private _LoadDropdownData(): void {
+    if (this._GradesService.grades().length === 0) {
+      this._GradesService.GetAllGrades().subscribe({
+        error: (err) => this._Notification.error(err.error?.message ?? 'Failed to load grades'),
+      });
+    }
+    if (this._SeriesService.series().length === 0) {
+      this._SeriesService.GetAllSeries().subscribe({
+        error: (err) => this._Notification.error(err.error?.message ?? 'Failed to load series'),
+      });
+    }
+  }
+
+  private _BuildDropdown(source: 'grades' | 'series'): C_PageRoute[] {
+    if (source === 'grades') {
+      return this._GradesService.grades().map(
+        (g) =>
+          new C_PageRoute('grades', g.grade_name, undefined, true, undefined, {
+            grade_id: g.grade_id,
+          }),
+      );
+    }
+    return this._SeriesService.series().map(
+      (s) =>
+        new C_PageRoute('series', s.series_short_form, undefined, true, undefined, {
+          series_id: s.series_id,
+        }),
+    );
+  }
 
   private _LoadPaths(layout: Type<unknown>): void {
     const children = this._Router.config.find((r) => r.component === layout)?.children ?? [];
 
-    this._Paths.set(
+    this._DropdownSources.clear();
+    children.forEach((c) => {
+      const source = c.data?.['dropdownSource'];
+      if (c.data?.['title'] && source) this._DropdownSources.set(c.path ?? '', source);
+    });
+
+    this._BaseRoutes.set(
       children
         .filter((c) => !!c.data?.['title'])
         .map(

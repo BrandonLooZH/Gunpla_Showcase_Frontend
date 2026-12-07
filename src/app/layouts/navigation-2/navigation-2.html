@@ -28,10 +28,11 @@
         <ng-template kendoPopoverBodyTemplate>
           <ul class="nav-dropdown" [class.nav-dropdown--mouse]="_NavLayout._HoverOpen()"
             (pointerenter)="_NavLayout._CancelClose()" (pointerleave)="_NavLayout._HoverLeave($event)">
-            @for (sub of path._DropdownRoutes; track sub._Path) {
+            @for (sub of path._DropdownRoutes; track sub._Title) {
             @if (sub._CanShow) {
             <li>
-              <a [routerLink]="sub._Path" routerLinkActive="active" (click)="_NavLayout._CloseNow()">
+              <a [routerLink]="sub._Path" [queryParams]="sub._QueryParams" routerLinkActive="active"
+                (click)="_NavLayout._CloseNow()">
                 <span class="k-font-icon nav-icon" [ngClass]="sub._Icon"></span>
                 {{ sub._Title }}
               </a>
