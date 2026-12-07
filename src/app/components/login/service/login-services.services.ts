@@ -1,53 +1,80 @@
 import { inject, Service } from '@angular/core';
 import { environment } from '../../../services/environment';
-import { HttpClient, HttpInterceptorFn, HttpParams, HttpErrorResponse } from '@angular/common/http';
-import { catchError, Observable, tap, throwError } from 'rxjs';
+import { HttpClient, HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { catchError, tap, throwError, Observable } from 'rxjs';
 import { CanActivateFn, Router } from '@angular/router';
+import { I_ApiResponse } from '../../../services/services.models';
 
-export interface I_LoginRequest {
-  _username: string;
-  _password: string;
+interface I_CredentialsBase {
+  username: string;
+  password: string;
+  email: string;
 }
 
-export interface I_LoginResponse {
-  access_token: string;
-  token_type: string;
+// what the server returns: never the password
+export interface I_Credentials extends Omit<I_CredentialsBase, 'password'> {
+  user_id: number;
+  role: string;
 }
+
+export type T_Register = I_CredentialsBase;
+export type T_Login = Pick<I_CredentialsBase, 'email' | 'password'>;
+export type T_UserUpdate = Partial<I_CredentialsBase>; // any subset of the fields
 
 interface TokenPayload {
-  sub: string;
-  name: string;
-  job_title: string;
-  role: 'user' | 'guest';
+  user_id: number;
+  role: string;
+  iat: number;
   exp: number;
 }
+
+const TOKEN_KEY = 'access_token';
 
 @Service()
 export class LoginServices {
   private http = inject(HttpClient);
-  private baseUrl = `${environment.apiUrl}/auth`;
+  private readonly baseUrl = `${environment.apiUrl}/credentials`;
 
-  login(req: I_LoginRequest): Observable<I_LoginResponse> {
-    return this.http
-      .post<I_LoginResponse>(`${this.baseUrl}/login`, {
-        username: req._username,
-        password: req._password,
-      })
-      .pipe(tap((res) => localStorage.setItem('access_token', res.access_token)));
+  // POST /credentials/register   (public)
+  register(payload: T_Register): Observable<I_ApiResponse<I_Credentials>> {
+    return this.http.post<I_ApiResponse<I_Credentials>>(`${this.baseUrl}/register`, payload);
   }
 
-  loginAsGuest(): Observable<I_LoginResponse> {
+  // POST /credentials/login   (public)
+  login(payload: T_Login) {
     return this.http
-      .post<I_LoginResponse>(`${this.baseUrl}/guest`, {})
-      .pipe(tap((res) => localStorage.setItem('access_token', res.access_token)));
+      .post<I_ApiResponse<{ user: I_Credentials; token: string }>>(`${this.baseUrl}/login`, payload)
+      .pipe(tap((res) => localStorage.setItem(TOKEN_KEY, res.data.token)));
+  }
+
+  // PATCH /credentials/me   (update your own account)
+  updateMe(payload: T_UserUpdate): Observable<I_ApiResponse<I_Credentials>> {
+    return this.http.patch<I_ApiResponse<I_Credentials>>(`${this.baseUrl}/me`, payload);
+  }
+
+  // PATCH /credentials/:user_id   (own account, or any account if admin)
+  updateUser(userId: number, payload: T_UserUpdate): Observable<I_ApiResponse<I_Credentials>> {
+    return this.http.patch<I_ApiResponse<I_Credentials>>(`${this.baseUrl}/${userId}`, payload);
+  }
+
+  // DELETE /credentials/me
+  deleteMe(): Observable<I_ApiResponse<null>> {
+    return this.http
+      .delete<I_ApiResponse<null>>(`${this.baseUrl}/me`)
+      .pipe(tap(() => this.logout())); // account is gone, so the token is useless
+  }
+
+  // DELETE /credentials/:user_id   (own account, or any account if admin)
+  deleteUser(userId: number): Observable<I_ApiResponse<null>> {
+    return this.http.delete<I_ApiResponse<null>>(`${this.baseUrl}/${userId}`);
   }
 
   logout(): void {
-    localStorage.removeItem('access_token');
+    localStorage.removeItem(TOKEN_KEY);
   }
 
   get token(): string | null {
-    return localStorage.getItem('access_token');
+    return localStorage.getItem(TOKEN_KEY);
   }
 
   get payload(): TokenPayload | null {
@@ -75,24 +102,32 @@ export class LoginServices {
   get isGuest(): boolean {
     return this.payload?.role === 'guest';
   }
+
   get userId(): number | null {
-    return this.payload ? +this.payload.sub : null;
+    return this.payload?.user_id ?? null;
   }
 }
+
+// login/register are public: no token needed, and a 401 there just means "wrong password"
+const isPublicAuthCall = (url: string) =>
+  url.includes('/credentials/login') || url.includes('/credentials/register');
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(LoginServices);
   const router = inject(Router);
 
-  const isAuthCall = req.url.includes('/auth/');
+  const isOwnApi = req.url.startsWith(environment.apiUrl);
+  const isAuthCall = isPublicAuthCall(req.url);
   const token = auth.token;
 
   const authReq =
-    token && !isAuthCall ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+    token && isOwnApi && !isAuthCall
+      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+      : req;
 
   return next(authReq).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status === 401 && !isAuthCall) {
+      if (err.status === 401 && isOwnApi && !isAuthCall) {
         auth.logout();
         router.navigate(['/login']);
       }
