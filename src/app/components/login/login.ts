@@ -1,13 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { finalize, switchMap } from 'rxjs';
 import { InputsModule } from '@progress/kendo-angular-inputs';
 import { ButtonsModule } from '@progress/kendo-angular-buttons';
 import { LabelComponent } from '@progress/kendo-angular-label';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LoginServices } from './service/login-services.services';
-import { I_LoginRequest } from './service/login-services.services';
-import { environment } from '../../services/environment';
 
 @Component({
   selector: 'app-login',
@@ -17,12 +17,12 @@ import { environment } from '../../services/environment';
 })
 export class Login implements OnInit {
   _Loading = false;
-  _ErrorMessage: string = '';
+  _ErrorMessage = '';
 
   _LoginForm!: FormGroup;
   _RegisterNewUserForm!: FormGroup;
 
-  _IsRegisteringNewUser: Boolean = false;
+  _IsRegisteringNewUser = false;
 
   constructor(
     private fb: FormBuilder,
@@ -38,12 +38,13 @@ export class Login implements OnInit {
 
   initForm(): void {
     this._LoginForm = this.fb.group({
-      username: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required],
     });
 
     this._RegisterNewUserForm = this.fb.group({
       newUsername: ['', [Validators.required]],
+      newEmail: ['', [Validators.required, Validators.email]],
       newPassword: ['', [Validators.required]],
       confirmNewPassword: ['', [Validators.required]],
     });
@@ -59,23 +60,17 @@ export class Login implements OnInit {
     this._Loading = true;
     this._ErrorMessage = '';
 
-    const { username, password } = this._LoginForm.value;
-    this._Loading = false;
-    this.loginServices.login({ _username: username, _password: password }).subscribe({
-      next: (res) => {
-        this.router.navigate(['/dashboard']);
-      },
-      error: (err) => {
-        this._Loading = false;
-        const backendMessage = err?.error?.error;
-        if (err.status === 401) {
-          console.error(err);
-          this._ErrorMessage = backendMessage;
-          return;
-        }
-        this._ErrorMessage = backendMessage;
-      },
-    });
+    const { email, password } = this._LoginForm.value;
+
+    this.loginServices
+      .login({ email, password })
+      .pipe(finalize(() => (this._Loading = false)))
+      .subscribe({
+        next: () => this.router.navigate(['/dashboard']),
+        error: (err: HttpErrorResponse) => {
+          this._ErrorMessage = this.getErrorMessage(err);
+        },
+      });
   }
 
   showLogin(): void {
@@ -90,25 +85,40 @@ export class Login implements OnInit {
     this._LoginForm.reset();
   }
 
-  loginAsGuest() {
-    this.loginServices.loginAsGuest().subscribe(() => this.router.navigate(['/dashboard']));
-  }
-
   registerNewUser() {
     if (this._RegisterNewUserForm.invalid) {
       this._ErrorMessage = 'Please fill in all required fields.';
       return;
     }
 
+    const { newUsername, newEmail, newPassword, confirmNewPassword } =
+      this._RegisterNewUserForm.value;
+
+    if (newPassword !== confirmNewPassword) {
+      this._ErrorMessage = 'Passwords do not match';
+      return;
+    }
+
     this._Loading = true;
     this._ErrorMessage = '';
 
-    const { newUsername, newPassword, confirmNewPassword } = this._RegisterNewUserForm.value;
-    this._Loading = false;
-    if (newPassword === confirmNewPassword) {
-      this.router.navigate(['/dashboard']);
-    } else {
-      this._ErrorMessage = 'Passwords do not match';
-    }
+    this.loginServices
+      .register({ username: newUsername, email: newEmail, password: newPassword })
+      .pipe(
+        // register doesn't return a token, so log in right after it succeeds
+        switchMap(() => this.loginServices.login({ email: newEmail, password: newPassword })),
+        finalize(() => (this._Loading = false)),
+      )
+      .subscribe({
+        next: () => this.router.navigate(['/dashboard']),
+        error: (err: HttpErrorResponse) => {
+          this._ErrorMessage = this.getErrorMessage(err);
+        },
+      });
+  }
+
+  private getErrorMessage(err: HttpErrorResponse): string {
+    if (err.status === 0) return 'Cannot reach the server. Please try again.';
+    return err.error?.message ?? 'Something went wrong. Please try again.';
   }
 }
