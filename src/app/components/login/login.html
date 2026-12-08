@@ -7,8 +7,8 @@
 
         <form [formGroup]="_LoginForm" (ngSubmit)="onSubmit()">
           <div class="form-group">
-            <kendo-label class="required">Username</kendo-label>
-            <input kendoTextBox formControlName="username" placeholder="Enter username" />
+            <kendo-label class="required">Email</kendo-label>
+            <input kendoTextBox formControlName="email" placeholder="Enter email" />
           </div>
 
           <div class="form-group">
@@ -42,14 +42,14 @@
           >
             <span>Login As Guest</span>
           </button> -->
-          <button
+          <!-- <button
             kendoButton
             type="button"
             class="btn btn-secondary btn-login"
             (click)="showRegister()"
           >
             <span>Register New Account</span>
-          </button>
+          </button> -->
 
           <p class="field-error login-error" *ngIf="_ErrorMessage">
             {{ _ErrorMessage }}

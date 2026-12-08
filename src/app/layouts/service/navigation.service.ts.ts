@@ -203,7 +203,7 @@ export class NavigationService {
   // =====================================================================
   // User + user menu
   // =====================================================================
-  _User = signal<NavUser>({ name: 'Guest', role: 'Guest', avatarUrl: '' });
+  _User = signal<NavUser>({ name: 'Unknow Visitor', role: 'Guest', avatarUrl: '' });
   _UserInitial = computed(() => this._User().name.charAt(0).toUpperCase());
   _MenuItems = this._SettingsService._Options;
 
@@ -225,7 +225,7 @@ export class NavigationService {
     // A guest has no token: decoding returns null, so fall back to "Guest"
     const payload = this._DecodeToken(localStorage.getItem('access_token') ?? '');
     this._User.set({
-      name: payload?.name || 'Guest',
+      name: payload?.name || 'Welcome',
       role: payload?.role || 'Guest',
       avatarUrl: '',
     });

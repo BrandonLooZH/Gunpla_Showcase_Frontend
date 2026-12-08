@@ -22,6 +22,7 @@ export type T_Login = Pick<I_CredentialsBase, 'email' | 'password'>;
 export type T_UserUpdate = Partial<I_CredentialsBase>; // any subset of the fields
 
 interface TokenPayload {
+  name: string;
   user_id: number;
   role: string;
   iat: number;
