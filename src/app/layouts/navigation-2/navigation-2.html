@@ -31,8 +31,10 @@
             @for (sub of path._DropdownRoutes; track sub._Title) {
             @if (sub._CanShow) {
             <li>
-              <a [routerLink]="sub._Path" [queryParams]="sub._QueryParams" routerLinkActive="active"
-                (click)="_NavLayout._CloseNow()">
+              <a [routerLink]="sub._Disabled ? null : sub._Path" [queryParams]="sub._Disabled ? null : sub._QueryParams"
+                routerLinkActive="active" [class.disabled]="sub._Disabled" [attr.aria-disabled]="sub._Disabled"
+                [attr.title]="sub._Disabled ? 'No gunpla yet' : null"
+                (click)="sub._Disabled ? $event.preventDefault() : _NavLayout._CloseNow()">
                 <span class="k-font-icon nav-icon" [ngClass]="sub._Icon"></span>
                 {{ sub._Title }}
               </a>

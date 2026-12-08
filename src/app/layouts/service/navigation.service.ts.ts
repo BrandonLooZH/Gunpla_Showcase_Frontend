@@ -10,6 +10,7 @@ import {
 import { LoginServices } from '../../components/login/service/login-services.services';
 import { GradesService } from '../../services/grades.service';
 import { SeriesService } from '../../services/series.service';
+import { GunplaService } from '../../services/gunpla.service';
 import { NotificationService } from '../../components/notification/Service/notification.service';
 
 export type NavPosition = 'top' | 'bottom' | 'left' | 'right';
@@ -25,6 +26,7 @@ export class NavigationService {
   private _LoginServices = inject(LoginServices);
   private _GradesService = inject(GradesService);
   private _SeriesService = inject(SeriesService);
+  private _GunplaService = inject(GunplaService);
   private _Notification = inject(NotificationService);
 
   // =====================================================================
@@ -111,23 +113,45 @@ export class NavigationService {
         error: (err) => this._Notification.error(err.error?.message ?? 'Failed to load series'),
       });
     }
+    if (this._GunplaService.gunplas().length === 0) {
+      this._GunplaService.GetAllGunpla().subscribe({
+        error: (err) => this._Notification.error(err.error?.message ?? 'Failed to load gunpla'),
+      });
+    }
   }
 
   private _BuildDropdown(source: 'grades' | 'series'): C_PageRoute[] {
+    const gunpla = this._GunplaService.gunplas();
     if (source === 'grades') {
+      const usedGrades = new Set(gunpla.map((x) => x.gunpla_grade));
       return this._GradesService.grades().map(
         (g) =>
-          new C_PageRoute('grades', g.grade_name, undefined, true, undefined, {
-            grade_id: g.grade_id,
-          }),
+          new C_PageRoute(
+            'grades',
+            g.grade_name,
+            undefined,
+            true,
+            undefined,
+            { grade_id: g.grade_id },
+            !usedGrades.has(g.grade_id), // disabled when no gunpla uses this grade
+          ),
       );
     }
-    return this._SeriesService.series().map(
-      (s) =>
-        new C_PageRoute('series', s.series_short_form, undefined, true, undefined, {
-          series_id: s.series_id,
-        }),
-    );
+    const usedSeries = new Set(gunpla.map((x) => x.gunpla_series_id));
+    return this._SeriesService
+      .series()
+      .map(
+        (s) =>
+          new C_PageRoute(
+            'series',
+            s.series_short_form,
+            undefined,
+            true,
+            undefined,
+            { series_id: s.series_id },
+            !usedSeries.has(s.series_id),
+          ),
+      );
   }
 
   private _LoadPaths(layout: Type<unknown>): void {

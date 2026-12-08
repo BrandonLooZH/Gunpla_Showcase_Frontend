@@ -263,6 +263,14 @@ img.main-nav__avatar {
   box-shadow: none;
 }
 
+.nav-dropdown a.disabled,
+.nav-dropdown a.disabled:hover {
+  opacity: 0.4;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+
 /* ----- User menu ----- */
 .user-menu {
   list-style: none;
