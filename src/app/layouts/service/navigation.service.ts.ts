@@ -224,8 +224,14 @@ export class NavigationService {
     if (logout) {
       logout._Label = loggedIn ? 'Logout' : 'Login'; // no point saying "Logout" to someone who isn't logged in
       logout._Action = () => {
-        this._LoginServices.logout();
-        this._Router.navigate(['/login']);
+        const wasLoggedIn = this._LoginServices.isLoggedIn && !this._LoginServices.isGuest;
+
+        if (wasLoggedIn) {
+          this._LoginServices.logout();
+          window.location.assign('/'); // dashboard, with a full reload either way
+        } else {
+          this._Router.navigate(['/login']); // the "Login" label case
+        }
       };
     }
 
