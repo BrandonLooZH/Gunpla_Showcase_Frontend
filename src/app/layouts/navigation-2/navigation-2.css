@@ -233,6 +233,8 @@ img.main-nav__avatar {
 }
 
 .nav-dropdown a {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -243,6 +245,33 @@ img.main-nav__avatar {
   transition:
     background-color 0.15s,
     color 0.15s;
+}
+
+.nav-dropdown a.has-img {
+  width: 8rem;
+  height: 3.25rem;
+  padding: 0;
+}
+
+.menu-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.nav-dropdown a.has-img:hover .menu-bg {
+  transform: scale(1.06);
+}
+
+.nav-dropdown a.has-img.active {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.nav-dropdown a.disabled .menu-bg {
+  filter: grayscale(1);
 }
 
 .nav-dropdown a:hover {

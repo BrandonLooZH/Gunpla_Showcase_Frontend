@@ -32,14 +32,16 @@
             @if (sub._CanShow) {
             <li>
               <a [routerLink]="sub._Disabled ? null : sub._Path" [queryParams]="sub._Disabled ? null : sub._QueryParams"
-                routerLinkActive="active" [class.disabled]="sub._Disabled" [attr.aria-disabled]="sub._Disabled"
-                [attr.title]="sub._Disabled ? 'No gunpla yet' : null"
+                routerLinkActive="active" [class.disabled]="sub._Disabled" [class.has-img]="!!sub._Image"
+                [attr.aria-label]="sub._Title" [attr.aria-disabled]="sub._Disabled"
+                [attr.title]="sub._Disabled ? 'No gunpla yet' : sub._Title"
                 (click)="sub._Disabled ? $event.preventDefault() : _NavLayout._CloseNow()">
                 @if (sub._Image) {
-                <img class="menu-img" [src]="sub._Image" alt="" />
+                <img class="menu-bg" [src]="sub._Image" alt="" />
                 } @else {
                 <span class="k-font-icon nav-icon" [ngClass]="sub._Icon"></span>
-                } {{ sub._Title }}
+                <span class="menu-label">{{ sub._Title }}</span>
+                }
               </a>
             </li>
             }
