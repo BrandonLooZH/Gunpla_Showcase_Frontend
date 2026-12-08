@@ -96,7 +96,10 @@ export class NavigationService {
             route._Title,
             route._Icon,
             route._CanShow,
-            this._BuildDropdown(source),
+            this._BuildDropdown(source), // dropdownRoutes
+            undefined, // queryParams
+            false, // disabled
+            route._Image, // image
           )
         : route;
     }),
@@ -124,34 +127,36 @@ export class NavigationService {
     const gunpla = this._GunplaService.gunplas();
     if (source === 'grades') {
       const usedGrades = new Set(gunpla.map((x) => x.gunpla_grade));
-      return this._GradesService.grades().map(
-        (g) =>
-          new C_PageRoute(
-            'grades',
-            g.grade_name,
-            undefined,
-            true,
-            undefined,
-            { grade_id: g.grade_id },
-            !usedGrades.has(g.grade_id), // disabled when no gunpla uses this grade
-          ),
-      );
+      return this._GradesService
+        .grades()
+        .map(
+          (g) =>
+            new C_PageRoute(
+              'grades',
+              g.grade_name,
+              undefined,
+              true,
+              undefined,
+              { grade_id: g.grade_id },
+              !usedGrades.has(g.grade_id),
+              g.grade_image,
+            ),
+        );
     }
     const usedSeries = new Set(gunpla.map((x) => x.gunpla_series_id));
-    return this._SeriesService
-      .series()
-      .map(
-        (s) =>
-          new C_PageRoute(
-            'series',
-            s.series_short_form,
-            undefined,
-            true,
-            undefined,
-            { series_id: s.series_id },
-            !usedSeries.has(s.series_id),
-          ),
-      );
+    return this._SeriesService.series().map(
+      (s) =>
+        new C_PageRoute(
+          'series',
+          s.series_short_form,
+          undefined,
+          true,
+          undefined,
+          { series_id: s.series_id },
+          !usedSeries.has(s.series_id),
+          s?.series_images?.[0] ?? undefined, // use whatever your series interface calls it
+        ),
+    );
   }
 
   private _LoadPaths(layout: Type<unknown>): void {

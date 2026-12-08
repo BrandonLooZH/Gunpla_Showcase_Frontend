@@ -271,6 +271,11 @@ img.main-nav__avatar {
   cursor: not-allowed;
 }
 
+.nav-dropdown a .menu-img {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 /* ----- User menu ----- */
 .user-menu {
   list-style: none;

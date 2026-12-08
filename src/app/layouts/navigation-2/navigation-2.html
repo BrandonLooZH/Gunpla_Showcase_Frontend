@@ -35,8 +35,11 @@
                 routerLinkActive="active" [class.disabled]="sub._Disabled" [attr.aria-disabled]="sub._Disabled"
                 [attr.title]="sub._Disabled ? 'No gunpla yet' : null"
                 (click)="sub._Disabled ? $event.preventDefault() : _NavLayout._CloseNow()">
+                @if (sub._Image) {
+                <img class="menu-img" [src]="sub._Image" alt="" />
+                } @else {
                 <span class="k-font-icon nav-icon" [ngClass]="sub._Icon"></span>
-                {{ sub._Title }}
+                } {{ sub._Title }}
               </a>
             </li>
             }

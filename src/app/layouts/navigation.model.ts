@@ -10,6 +10,7 @@ export class C_PageRoute {
   _DropdownRoutes: C_PageRoute[] = [];
   _QueryParams?: Record<string, string | number>;
   _Disabled: boolean = false;
+  _Image: string;
 
   constructor(
     path: string,
@@ -19,6 +20,7 @@ export class C_PageRoute {
     dropdownRoutes: C_PageRoute[] = [],
     queryParams?: Record<string, string | number>,
     disabled: boolean = false,
+    image: string = '',
   ) {
     this._Path = path;
     this._Title = title;
@@ -27,6 +29,7 @@ export class C_PageRoute {
     this._DropdownRoutes = dropdownRoutes;
     this._QueryParams = queryParams;
     this._Disabled = disabled;
+    this._Image = image;
   }
 }
 
