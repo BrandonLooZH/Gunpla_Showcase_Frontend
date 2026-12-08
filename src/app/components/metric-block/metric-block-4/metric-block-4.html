@@ -1,0 +1,89 @@
+<div class="metric-block-container">
+  @for (block of _MetricBlocks(); track $index) {
+  @if (block._MetricBlockType === E_MetricBlockType.summarizedMetricBlock) {
+  @if (asSummarized(block._Value)._DisplayText !== '') {
+  <div class="card" [class.has-photo]="block._Photo && block._ShowPhoto" [class.is-clickable]="!!block._OnClick"
+    [style.--accent]="accent(block)" [style.grid-column]="gridColumn(block)" [style.grid-row]="gridRow(block)"
+    [style.background]="block._BackgroundColor" (click)="handleClick(block)" (mouseenter)="handleHover(block)"
+    (mouseleave)="handleHoverEnd(block)">
+    @if (block._Photo && block._ShowPhoto) {
+    <img class="bg" [src]="block._ResolvedPhoto" [alt]="block._PhotoAlt ?? ''" />
+    <div class="shade"></div>
+    }
+
+    <div class="summary">
+      @if (!(block._Photo && block._ShowPhoto)) {
+      <div class="chip">
+        @if (block._Icon && block._ShowIcon) {
+        <span class="k-icon k-font-icon {{ block._Icon }}"></span>
+        } @else {
+        <span class="initials">{{ block._ResolvedInitials }}</span>
+        }
+      </div>
+      }
+      <div class="text">
+        <div class="title" [style.font-size]="block._TitleSize">{{ block._Title }}</div>
+        <div class="value" [style.color]="asSummarized(block._Value)._DisplayTextColor"
+          [style.font-size]="asSummarized(block._Value)._DisplayTextSize">
+          {{ asSummarized(block._Value)._DisplayText }}
+        </div>
+      </div>
+    </div>
+
+    @if (actionsTemplate(); as tpl) {
+    <div class="actions" (click)="$event.stopPropagation()">
+      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+    </div>
+    }
+  </div>
+  }
+  } @else if (block._MetricBlockType === E_MetricBlockType.listedMetricBlock) {
+  @if (asListed(block._Value) && asListed(block._Value).length > 0) {
+  <div class="card" [class.is-clickable]="!!block._OnClick" [style.--accent]="accent(block)"
+    [style.grid-column]="gridColumn(block)" [style.grid-row]="gridRow(block)"
+    [style.background]="block._BackgroundColor" (click)="handleClick(block)" (mouseenter)="handleHover(block)"
+    (mouseleave)="handleHoverEnd(block)">
+    <div class="head">
+      <span class="head-title" [style.font-size]="block._TitleSize">{{ block._Title }}</span>
+      <span class="badge">{{ asListed(block._Value).length }}</span>
+    </div>
+
+    <div class="list">
+      @for (item of asListed(block._Value); track $index) {
+      <div class="item" [style.--accent]="item._IconBackgroundColor || accent(block)">
+        <span class="dot"></span>
+        <div class="item-text">
+          <div class="item-name" [style.color]="item._LabelColor">{{ item._Label }}</div>
+          @if (item._SubLabel) {
+          <div class="item-sub" [style.color]="item._SubLabelColor">{{ item._SubLabel }}</div>
+          }
+        </div>
+      </div>
+      }
+    </div>
+
+    @if (actionsTemplate(); as tpl) {
+    <div class="actions" (click)="$event.stopPropagation()">
+      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+    </div>
+    }
+  </div>
+  }
+  } @else if (block._MetricBlockType === E_MetricBlockType.customMetricBlock) {
+  <div class="card" [class.is-clickable]="!!block._OnClick" [style.--accent]="accent(block)"
+    [style.grid-column]="gridColumn(block)" [style.grid-row]="gridRow(block)"
+    [style.background]="block._BackgroundColor" (click)="handleClick(block)">
+    <div class="custom">
+      <div class="custom-title" [style.font-size]="block._TitleSize">{{ block._Title }}</div>
+      <ng-container *ngTemplateOutlet="block._CustomTemplate ?? null; context: { $implicit: block._Value }" />
+    </div>
+
+    @if (actionsTemplate(); as tpl) {
+    <div class="actions" (click)="$event.stopPropagation()">
+      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+    </div>
+    }
+  </div>
+  }
+  }
+</div>

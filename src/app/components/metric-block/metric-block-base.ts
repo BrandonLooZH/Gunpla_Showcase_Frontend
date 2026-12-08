@@ -1,19 +1,13 @@
-import { Component, input, TemplateRef } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { Directive, input, TemplateRef } from '@angular/core';
 import {
   C_MetricBlockDetails,
   C_MetricBlockValue_Listed,
   C_MetricBlockValue_Summarized,
   E_MetricBlockType,
-} from './metric-block.models';
+} from './metric-block.models'; 
 
-@Component({
-  selector: 'app-metric-block',
-  imports: [NgTemplateOutlet],
-  templateUrl: './metric-block.html',
-  styleUrl: './metric-block.css',
-})
-export class MetricBlock {
+@Directive()
+export abstract class MetricBlockBase {
   _MetricBlocks = input.required<C_MetricBlockDetails[]>();
   actionsTemplate = input<TemplateRef<{ $implicit: C_MetricBlockDetails }>>();
 
@@ -25,6 +19,11 @@ export class MetricBlock {
 
   asListed(value: any): C_MetricBlockValue_Listed[] {
     return value as C_MetricBlockValue_Listed[];
+  }
+
+  /** Drives the chip tint, edge stripe, list dots and hover border */
+  accent(x: { _IconBackgroundColor?: string }): string {
+    return x._IconBackgroundColor || 'var(--color-accent)';
   }
 
   handleClick(block: C_MetricBlockDetails): void {
@@ -46,7 +45,6 @@ export class MetricBlock {
 
   gridRow(block: C_MetricBlockDetails): string {
     const span = block._RowSpan ?? 1;
-    if (block._RowStart) return `${block._RowStart} / span ${span}`;
-    return `span ${span}`;
+    return block._RowStart ? `${block._RowStart} / span ${span}` : `span ${span}`;
   }
 }

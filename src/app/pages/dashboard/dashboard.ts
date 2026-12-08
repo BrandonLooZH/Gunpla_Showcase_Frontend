@@ -1,4 +1,5 @@
 import { Component, inject, resource, signal, computed } from '@angular/core';
+import { Router } from '@angular/router';
 import { GradesService } from '../../services/grades.service';
 import { SeriesService } from '../../services/series.service';
 import { GunplaService } from '../../services/gunpla.service';
@@ -20,6 +21,7 @@ export class Dashboard {
   private _GunplaService = inject(GunplaService);
   private _Notification = inject(NotificationService);
   private _Shared = inject(SharedService);
+  private _Router = inject(Router);
 
   ngOnInit() {
     this._Shared.LoadAllData();
@@ -52,16 +54,15 @@ export class Dashboard {
       .sort((a, b) => b.count - a.count || a.grade_name.localeCompare(b.grade_name))
       .map((gr) => ({
         _Title: gr.grade_name,
-        // _Subtitle: `#${gr.grade_id}`, // optional, or drop it
-        // _Description: `${gr.count} gunpla`,
         _ImagePath: gr.grade_image,
-        _OnClick:()=>{
-          
-        }
+        _OnClick:
+          gr.count > 0
+            ? () => this._Router.navigate(['/grades'], { queryParams: { grade_id: gr.grade_id } })
+            : undefined,
       }));
   });
 
-  _Series = computed(() => {
+  _Series = computed<I_CarouselSlide[]>(() => {
     const counts = new Map<number, number>();
     for (const g of this._GunplaService.gunplas()) {
       counts.set(g.gunpla_series_id, (counts.get(g.gunpla_series_id) ?? 0) + 1);
@@ -70,13 +71,15 @@ export class Dashboard {
     return this._SeriesService
       .series()
       .map((sr) => ({ ...sr, count: counts.get(sr.series_id) ?? 0 }))
-      .sort((a, b) => b.count - a.count || a.series_name.localeCompare(b.series_name)).map((sr)=>({
+      .sort((a, b) => b.count - a.count || a.series_name.localeCompare(b.series_name))
+      .map((sr) => ({
         _Title: sr.series_name,
-        _Subtitle: `#${sr.series_short_form}`, // optional, or drop it
+        _Subtitle: `#${sr.series_short_form}`,
         _ImagePath: sr.series_images?.[0] ?? '',
-        _OnClick:()=>{
-          
-        }
+        _OnClick:
+          sr.count > 0
+            ? () => this._Router.navigate(['/series'], { queryParams: { series_id: sr.series_id } })
+            : undefined,
       }));
   });
 }
