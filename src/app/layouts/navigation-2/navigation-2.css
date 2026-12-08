@@ -102,6 +102,8 @@
 .main-nav__links a.active {
   color: var(--color-accent);
   background: var(--color-accent-light);
+  animation: none;
+  box-shadow: none;
 }
 
 .nav-icon {
