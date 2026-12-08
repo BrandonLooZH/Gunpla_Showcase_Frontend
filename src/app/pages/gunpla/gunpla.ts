@@ -1,4 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject, resource, signal } from '@angular/core';
+import { GradesService } from '../../services/grades.service';
+import { SeriesService } from '../../services/series.service';
+import { GunplaService } from '../../services/gunpla.service';
+import { NotificationService } from '../../components/notification/Service/notification.service';
+import { SharedService } from '../../services/shared.service';
 
 @Component({
   imports: [],
@@ -6,4 +11,14 @@ import { Component } from '@angular/core';
   styleUrl: './gunpla.css',
   templateUrl: './gunpla.html',
 })
-export class Gunpla {}
+export class Gunpla {
+  private _GradesService = inject(GradesService);
+  private _SeriesService = inject(SeriesService);
+  private _GunplaService = inject(GunplaService);
+  private _Notification = inject(NotificationService);
+  private _Shared = inject(SharedService);
+
+  ngOnInit() {
+    this._Shared.LoadAllData();
+  }
+}

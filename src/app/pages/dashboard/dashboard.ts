@@ -1,6 +1,9 @@
 import { Component, inject, resource, signal } from '@angular/core';
+import { GradesService } from '../../services/grades.service';
+import { SeriesService } from '../../services/series.service';
 import { GunplaService } from '../../services/gunpla.service';
 import { NotificationService } from '../../components/notification/Service/notification.service';
+import { SharedService } from '../../services/shared.service';
 
 @Component({
   imports: [],
@@ -9,17 +12,13 @@ import { NotificationService } from '../../components/notification/Service/notif
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
-  private gunplaService = inject(GunplaService);
-  private notificationService = inject(NotificationService);
+  private _GradesService = inject(GradesService);
+  private _SeriesService = inject(SeriesService);
+  private _GunplaService = inject(GunplaService);
+  private _Notification = inject(NotificationService);
+  private _Shared = inject(SharedService);
 
   ngOnInit() {
-    this.gunplaService.GetAllGunpla().subscribe({
-      next: (result) => {
-        this.gunplaService.gunplas.set(result.data);
-      },
-      error: (err) => {
-        this.notificationService.error(err.error?.message ?? 'Failed to load gunpla');
-      },
-    });
+    this._Shared.LoadAllData();
   }
 }
