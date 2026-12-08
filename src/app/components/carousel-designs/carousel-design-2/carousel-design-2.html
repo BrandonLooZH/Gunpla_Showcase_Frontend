@@ -1,0 +1,56 @@
+<section class="carousel" aria-roledescription="carousel" [attr.aria-label]="_Label()" (pointerenter)="paused.set(true)"
+  (pointerleave)="paused.set(false)" (focusin)="paused.set(true)" (focusout)="paused.set(false)">
+  <div class="viewport">
+    <ul #track class="track" [style.--i]="index()" [style.--pv]="perView()">
+      @for (s of _Slides(); track $index; let i = $index) {
+      <li class="card" [class.clickable]="!!s._OnClick" [attr.tabindex]="s._OnClick ? 0 : null"
+        [attr.role]="s._OnClick ? 'button' : null" (click)="activate(s, i, $event)" (keydown.enter)="activate(s, i)"
+        (keydown.space)="activate(s, i); $event.preventDefault()"
+        (pointerenter)="hoverStart(s, i, $event); play($event)" (pointerleave)="hoverEnd(s, i, $event); stop($event)"
+        (focusin)="play($event)" (focusout)="stop($event)">
+        @if (s._ImagePath) {
+        <img class="thumb" [src]="s._ImagePath" alt="" />
+        } @else {
+        <div class="thumb thumb--initial" aria-hidden="true">{{ initial(s) }}</div>
+        }
+
+        <h3 class="title" [style.color]="s._TitleColor">{{ s._Title }}</h3>
+
+        @if (s._Subtitle) {
+        <p class="subtitle" [style.color]="s._SubtitleColor">{{ s._Subtitle }}</p>
+        }
+
+        @if (s._Description) {
+        <p class="desc">
+          @if (s._DiscriptionIcon) {
+          <img class="desc__icon" [src]="s._DiscriptionIcon" alt="" />
+          }
+          <span>{{ s._Description }}</span>
+        </p>
+        }
+      </li>
+      }
+    </ul>
+  </div>
+
+  <nav class="controls" aria-label="Carousel navigation">
+    <button type="button" class="arrow" aria-label="Previous" [disabled]="index() === 0" (click)="go(index() - 1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14 6l-6 6 6 6" />
+      </svg>
+    </button>
+
+    <div class="dots">
+      @for (d of dots(); track d) {
+      <button type="button" class="dot" [class.active]="d === index()" [attr.aria-label]="'Go to position ' + (d + 1)"
+        [attr.aria-current]="d === index() ? 'true' : null" (click)="go(d)"></button>
+      }
+    </div>
+
+    <button type="button" class="arrow" aria-label="Next" [disabled]="index() === maxIndex()" (click)="go(index() + 1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 6l6 6-6 6" />
+      </svg>
+    </button>
+  </nav>
+</section>

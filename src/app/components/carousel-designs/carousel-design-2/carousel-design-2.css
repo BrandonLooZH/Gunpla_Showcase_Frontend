@@ -1,0 +1,228 @@
+/* Component aliases -> global tokens from styles.css.
+       Override any of these on the host (e.g. in a parent's CSS) to tweak one instance. */
+:host {
+  --carousel-card-bg: var(--color-panel-glass);
+  --carousel-card-border: var(--color-border);
+  --carousel-ink: var(--color-text-primary);
+  --carousel-muted: var(--color-text-secondary);
+  --carousel-accent: var(--color-accent);
+  --carousel-gap: var(--spacing-lg);
+  --carousel-thumb: 8.125rem;
+
+  font-family: var(--font-family-main);
+  font-size: var(--font-size-md);
+  color: var(--carousel-ink);
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  contain: inline-size;
+}
+
+.viewport {
+  overflow: hidden;
+  /* room for the thumbnail overhang + glow */
+  padding: calc(var(--carousel-thumb) / 2 + 0.75rem) 0.75rem var(--spacing-lg);
+  margin: 0 -0.75rem;
+}
+
+.track {
+  display: flex;
+  min-width: 0;
+  gap: var(--carousel-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.3, 1);
+  transform: translateX(
+    calc(
+      var(--i) * -1 *
+        (((100% - var(--carousel-gap) * (var(--pv) - 1)) / var(--pv)) + var(--carousel-gap))
+    )
+  );
+  justify-content: safe center;
+}
+
+.card {
+  box-sizing: border-box;
+  position: relative;
+  flex: 0 0 calc((100% - var(--carousel-gap) * (var(--pv) - 1)) / var(--pv));
+  padding: calc(var(--carousel-thumb) / 2 + 1.25rem) var(--spacing-md) var(--spacing-lg);
+  background: var(--carousel-card-bg);
+  -webkit-backdrop-filter: var(--panel-blur);
+  backdrop-filter: var(--panel-blur);
+  border: 1px solid var(--carousel-card-border);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.4);
+  text-align: center;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.card.clickable {
+  cursor: pointer;
+}
+.card.clickable:hover {
+  border-color: var(--color-border-glow);
+  box-shadow:
+    var(--glow-accent),
+    0 0.5rem 1.5rem rgba(0, 0, 0, 0.4);
+}
+
+.thumb {
+  position: absolute;
+  top: calc(var(--carousel-thumb) / -2);
+  left: 50%;
+  width: var(--carousel-thumb);
+  height: var(--carousel-thumb);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  object-fit: cover; /* works for both img and video */
+  display: block;
+  border: 0.25rem solid var(--color-bg-surface);
+  box-shadow: var(--glow-accent);
+  background: var(--color-bg-surface-raised);
+}
+
+.title {
+  margin: 0 0 var(--spacing-sm);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  min-height: 2.6em; /* keeps one- and two-line titles aligned */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.subtitle {
+  margin: 0 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--carousel-muted);
+}
+
+.desc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--carousel-card-border);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--carousel-muted);
+}
+
+.desc__icon {
+  width: 1rem;
+  height: 1rem;
+  object-fit: contain;
+  flex: none;
+}
+
+.desc span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg-surface-raised);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.arrow:hover:not(:disabled) {
+  background: var(--color-accent-2);
+  border-color: var(--color-accent-2);
+  color: var(--color-text-tertiary);
+}
+.arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.arrow svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+.dot {
+  width: 0.45rem; /* ~7px */
+  height: 0.45rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-border);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.dot:hover {
+  background: var(--color-text-secondary);
+}
+.dot.active {
+  background: var(--carousel-accent);
+  transform: scale(1.3);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--carousel-accent) 55%, transparent);
+}
+
+.arrow:focus-visible,
+.dot:focus-visible,
+.card:focus-visible {
+  outline: 2px solid var(--carousel-accent);
+  outline-offset: 0.1875rem;
+}
+
+.thumb--initial {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-family-display);
+  font-size: calc(var(--carousel-thumb) * 0.4);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--carousel-accent);
+  background: linear-gradient(135deg, var(--color-info-3), var(--color-bg-surface-raised));
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .card,
+  .dot {
+    transition: none;
+  }
+}
