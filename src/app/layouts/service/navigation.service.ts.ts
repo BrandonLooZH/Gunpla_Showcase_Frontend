@@ -213,14 +213,16 @@ export class NavigationService {
   _MenuItems = this._SettingsService._Options;
 
   private _InitUser(): void {
-    // Menu items are looked up by id, so reordering the menu can't break this
     const item = (id: string) => this._MenuItems().find((i) => i._Id === id);
 
+    const loggedIn = this._LoginServices.isLoggedIn && !this._LoginServices.isGuest;
+
     const profile = item('profile');
-    if (profile) profile._ToPublic = !this._LoginServices.isGuest;
+    if (profile) profile._ToPublic = loggedIn;
 
     const logout = item('logout');
     if (logout) {
+      logout._Label = loggedIn ? 'Logout' : 'Login'; // no point saying "Logout" to someone who isn't logged in
       logout._Action = () => {
         this._LoginServices.logout();
         this._Router.navigate(['/login']);
