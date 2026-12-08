@@ -17,7 +17,7 @@ export class Navigation2 implements OnInit {
   // ----- Brand -----
   protected _BrandTitle = 'Gunpla Showcase';
   protected _HomeLink = '/';
-  protected _LogoIcon = ICONS.dashboard;
+  protected _LogoIcon = ICONS.home;
   protected _ChevronIcon = 'k-i-arrow-chevron-down';
 
   ngOnInit(): void {
