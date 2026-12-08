@@ -4,11 +4,12 @@ import { SeriesService } from '../../services/series.service';
 import { GunplaService } from '../../services/gunpla.service';
 import { NotificationService } from '../../components/notification/Service/notification.service';
 import { SharedService } from '../../services/shared.service';
+import { CarouselDesign2 } from '../../components/carousel-designs/carousel-design-2/carousel-design-2';
 import { CarouselDesign3 } from '../../components/carousel-designs/carousel-design-3/carousel-design-3';
 import { I_CarouselSlide } from '../../components/carousel-designs/carousel.models';
 
 @Component({
-  imports: [CarouselDesign3],
+  imports: [CarouselDesign2, CarouselDesign3],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
@@ -38,4 +39,44 @@ export class Dashboard {
         _ImagePath: g.gunpla_images?.[0] ?? '',
       })),
   );
+
+  _Grades = computed<I_CarouselSlide[]>(() => {
+    const counts = new Map<number, number>();
+    for (const g of this._GunplaService.gunplas()) {
+      counts.set(g.gunpla_grade, (counts.get(g.gunpla_grade) ?? 0) + 1);
+    }
+
+    return this._GradesService
+      .grades()
+      .map((gr) => ({ ...gr, count: counts.get(gr.grade_id) ?? 0 }))
+      .sort((a, b) => b.count - a.count || a.grade_name.localeCompare(b.grade_name))
+      .map((gr) => ({
+        _Title: gr.grade_name,
+        // _Subtitle: `#${gr.grade_id}`, // optional, or drop it
+        // _Description: `${gr.count} gunpla`,
+        _ImagePath: gr.grade_image,
+        _OnClick:()=>{
+          
+        }
+      }));
+  });
+
+  _Series = computed(() => {
+    const counts = new Map<number, number>();
+    for (const g of this._GunplaService.gunplas()) {
+      counts.set(g.gunpla_series_id, (counts.get(g.gunpla_series_id) ?? 0) + 1);
+    }
+
+    return this._SeriesService
+      .series()
+      .map((sr) => ({ ...sr, count: counts.get(sr.series_id) ?? 0 }))
+      .sort((a, b) => b.count - a.count || a.series_name.localeCompare(b.series_name)).map((sr)=>({
+        _Title: sr.series_name,
+        _Subtitle: `#${sr.series_short_form}`, // optional, or drop it
+        _ImagePath: sr.series_images?.[0] ?? '',
+        _OnClick:()=>{
+          
+        }
+      }));
+  });
 }
