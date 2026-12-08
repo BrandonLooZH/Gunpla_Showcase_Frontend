@@ -104,6 +104,10 @@ export class LoginServices {
     return this.payload?.role === 'guest';
   }
 
+  get isAdmin(): boolean {
+  return this.payload?.role === 'admin';
+}
+
   get userId(): number | null {
     return this.payload?.user_id ?? null;
   }
