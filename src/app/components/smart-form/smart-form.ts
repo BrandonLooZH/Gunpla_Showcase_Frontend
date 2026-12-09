@@ -143,7 +143,7 @@ export class SmartForm implements AfterViewInit, OnDestroy {
 
         if (content._FormFieldType === E_FormContentType.PhotoVideo) {
           group[content._FormControlName] = new FormControl<I_PhotoItem[]>(
-            { value: content._FormFieldValue ?? [], disabled: shouldLock },
+            { value: this.toPhotoItems(content._FormFieldValue), disabled: shouldLock },
             { validators: content._Validators ?? [] },
           );
           continue;
@@ -398,16 +398,12 @@ export class SmartForm implements AfterViewInit, OnDestroy {
     for (const field of this._FormFields()._Fields) {
       for (const content of field._Contents) {
         const value = converted[content._FormControlName];
-        if (content._FormFieldType === E_FormContentType.PhotoVideo && Array.isArray(value)) {
-          converted[content._FormControlName] = value.map((item) =>
-            typeof item === 'string'
-              ? ({
-                  _Id: crypto.randomUUID(),
-                  _Url: item,
-                  _IsExisting: true,
-                  _MediaType: this.inferMediaType(item),
-                } as I_PhotoItem)
-              : item,
+        if (
+          content._FormFieldType === E_FormContentType.PhotoVideo &&
+          content._FormControlName in converted // only touch fields actually being patched
+        ) {
+          converted[content._FormControlName] = this.toPhotoItems(
+            converted[content._FormControlName],
           );
         }
       }
@@ -505,7 +501,8 @@ export class SmartForm implements AfterViewInit, OnDestroy {
 
   // ===== Photo/video file handling =====
   getPhotos(content: C_FormContent): I_PhotoItem[] {
-    return this.getControl(content).value ?? [];
+    const value = this.getControl(content)?.value;
+    return Array.isArray(value) ? value : [];
   }
 
   onPhotoFilesSelected(content: C_FormContent, event: Event): void {
@@ -576,7 +573,7 @@ export class SmartForm implements AfterViewInit, OnDestroy {
         if (content._FormFieldTemplate) continue;
         values[content._FormControlName] =
           content._FormFieldType === E_FormContentType.PhotoVideo
-            ? (content._FormFieldValue ?? [])
+            ? this.toPhotoItems(content._FormFieldValue)
             : (content._FormFieldValue ?? null);
       }
     }
@@ -695,5 +692,24 @@ export class SmartForm implements AfterViewInit, OnDestroy {
     const maxScroll = el.scrollWidth - el.clientWidth;
     this.canScrollLeft.set(el.scrollLeft > 2);
     this.canScrollRight.set(el.scrollLeft < maxScroll - 2);
+  }
+
+  // Accepts a single URL string, string[], or I_PhotoItem[] and always returns I_PhotoItem[]
+  private toPhotoItems(value: unknown): I_PhotoItem[] {
+    if (!value) return [];
+    const list = Array.isArray(value) ? value : [value];
+
+    return list
+      .filter((item) => !!item)
+      .map((item) =>
+        typeof item === 'string'
+          ? ({
+              _Id: crypto.randomUUID(),
+              _Url: item,
+              _IsExisting: true,
+              _MediaType: this.inferMediaType(item),
+            } as I_PhotoItem)
+          : (item as I_PhotoItem),
+      );
   }
 }

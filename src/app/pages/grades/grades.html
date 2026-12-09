@@ -1,5 +1,22 @@
 <div class="page-container">
     <div class="main-content scrollbar-hidden">
+        @if(_Login.isAdmin){
+        <button kendoButton class="btn btn-primary" (click)="this.OpenPopUpForm(_DynamicFormPopUp)">Add Grades</button>
+        <br />
+        <br />
+        <br />
+        }
+        <app-carousel-design-2 [_Slides]="_Grades()"></app-carousel-design-2>
+        <br />
+        <br />
         <app-metric-block-4 [_MetricBlocks]="_FilteredItems()"></app-metric-block-4>
     </div>
 </div>
+
+
+<app-popup #_DynamicFormPopUp
+    [_Title]="this._GradesService.grades().find((x) => x.grade_id === _CurrentTargetedId)?.grade_name ?? 'New Grade'"
+    _PopUpWidth="1100px">
+    <app-smart-form #_DynamicFormComponent [_FormFields]="_DynamicForm" [_ButtonsList]="_DynamicFormButtonsList"
+        [_TabMode]="true"></app-smart-form>
+</app-popup>

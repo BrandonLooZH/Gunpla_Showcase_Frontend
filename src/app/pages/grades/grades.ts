@@ -1,12 +1,18 @@
-import { Component, inject, resource, signal, computed } from '@angular/core';
+import { Component, inject, resource, signal, computed, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+
 import { map } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
+
 import { GradesService } from '../../services/grades.service';
 import { SeriesService } from '../../services/series.service';
 import { GunplaService } from '../../services/gunpla.service';
 import { NotificationService } from '../../components/notification/Service/notification.service';
 import { SharedService } from '../../services/shared.service';
+import { LoginServices } from '../../components/login/service/login-services.services';
+
 import { MetricBlock4 } from '../../components/metric-block/metric-block-4/metric-block-4';
 import {
   E_MetricBlockType,
@@ -14,9 +20,35 @@ import {
   C_MetricBlockDetails,
 } from '../../components/metric-block/metric-block.models';
 import { CarouselDesign2 } from '../../components/carousel-designs/carousel-design-2/carousel-design-2';
+import { I_CarouselSlide } from '../../components/carousel-designs/carousel.models';
+
+import { Popup } from '../../components/popup/popup';
+import { C_PopUpButton } from '../../components/popup/popup.models';
+import { SmartForm } from '../../components/smart-form/smart-form';
+import {
+  C_FormContent,
+  C_FormField,
+  C_Form,
+  E_FormContentType,
+  C_SmartFormButton,
+  E_ButtonVariant,
+  E_MediaType,
+} from '../../components/smart-form/smart-form.models';
+
+import { Button } from '@progress/kendo-angular-buttons';
+import { KENDO_CHECKBOX, TextBoxComponent, TextBoxModule } from '@progress/kendo-angular-inputs';
 
 @Component({
-  imports: [MetricBlock4, CarouselDesign2],
+  imports: [
+    MetricBlock4,
+    CarouselDesign2,
+    Button,
+    KENDO_CHECKBOX,
+    TextBoxComponent,
+    TextBoxModule,
+    Popup,
+    SmartForm,
+  ],
   selector: 'app-grades',
   styleUrl: './grades.css',
   templateUrl: './grades.html',
@@ -28,10 +60,128 @@ export class Grades {
   private _Notification = inject(NotificationService);
   private _Shared = inject(SharedService);
   private _Route = inject(ActivatedRoute);
+  private _Login = inject(LoginServices);
+  private _Router = inject(Router);
 
   ngOnInit() {
     this._Shared.LoadAllData();
+    this.BuildDynamicForm();
   }
+
+  _DynamicForm!: C_Form;
+  @ViewChild('_DynamicFormPopUp') _DynamicFormPopUp!: Popup;
+  @ViewChild('_DynamicFormComponent') _DynamicFormComponent!: SmartForm;
+  _CurrentOpenedPopUp = signal<Popup | null>(null);
+  _CurrentTargetedId: number = 0;
+  get _DynamicFormButtonsList(): C_SmartFormButton[] {
+    return [
+      new C_SmartFormButton('Confirm', () => {
+        if (this._CurrentTargetedId) {
+          this._Notification.success('Grade Update', 'Congratulation', 5);
+        } else {
+          this._Notification.success('Grade Added', 'Congratulation', 5);
+        }
+      }),
+      new C_SmartFormButton(
+        'Cancel',
+        () => {
+          this.ClosePopUpForm();
+        },
+        E_ButtonVariant.Danger,
+      ),
+    ];
+  }
+
+  BuildDynamicForm() {
+    this._DynamicForm = new C_Form(1000, [
+      new C_FormField(
+        {
+          _FieldName: 'Grade Details',
+          _Contents: [
+            new C_FormContent('Grade Name', 'grade_name', '', E_FormContentType.Text, {
+              _Validators: [Validators.required],
+              _Lockable: true,
+              _CanUnlock: true,
+            }),
+            new C_FormContent('Grade Image', 'grade_image', '', E_FormContentType.PhotoVideo, {
+              _MaxPhotos: 1,
+              _MediaType: E_MediaType.Image,
+              _Lockable: true,
+              _CanUnlock: true,
+            }),
+          ],
+        },
+        {
+          _FieldColumnsAmount: 2,
+        },
+      ),
+      new C_FormField(
+        {
+          _FieldName: 'Delete Grade',
+          _Contents: [
+            new C_FormContent(
+              '',
+              'delete_grade_confirm_text',
+              'Are You Sure You Want To Delete This Grade?',
+              E_FormContentType.Label,
+              {},
+            ),
+          ],
+        },
+        { _TabColor: 'var(--color-error)', _ShowIf: () => !!this._CurrentTargetedId },
+      ),
+    ]);
+  }
+
+  OpenPopUpForm(popUp: Popup, id?: number) {
+    this._CurrentOpenedPopUp()?.close();
+    this._CurrentOpenedPopUp.set(popUp);
+    this._CurrentOpenedPopUp()?.open();
+    this._CurrentTargetedId = 0;
+
+    this._DynamicFormComponent?.reset(); // ← optional chaining, and called after open()
+
+    if (id) {
+      const target = this._GradesService.grades().find((x) => x.grade_id === id);
+      if (target) {
+        this._CurrentTargetedId = id;
+        this._DynamicFormComponent?.patch({
+          grade_name: target.grade_name,
+          grade_image: target.grade_image,
+        });
+      }
+    }
+  }
+
+  ClosePopUpForm() {
+    this._DynamicFormComponent?.reset();
+    this._CurrentOpenedPopUp()?.close();
+    this._CurrentOpenedPopUp.set(null);
+    this._CurrentTargetedId = 0;
+  }
+
+  _Grades = computed<I_CarouselSlide[]>(() => {
+    const counts = new Map<number, number>();
+    for (const g of this._GunplaService.gunplas()) {
+      counts.set(g.gunpla_grade, (counts.get(g.gunpla_grade) ?? 0) + 1);
+    }
+
+    return this._GradesService
+      .grades()
+      .map((gr) => ({ ...gr, count: counts.get(gr.grade_id) ?? 0 }))
+      .sort((a, b) => b.count - a.count || a.grade_name.localeCompare(b.grade_name))
+      .map((gr) => ({
+        _Title: gr.grade_name,
+        _ImagePath: gr.grade_image,
+        _OnClick:
+          gr.count > 0
+            ? () => this._Router.navigate(['/grades'], { queryParams: { grade_id: gr.grade_id } })
+            : undefined,
+        _OnEdit: this._Login.isAdmin
+          ? (e) => this.OpenPopUpForm(this._DynamicFormPopUp, gr.grade_id)
+          : undefined,
+      }));
+  });
 
   private _QueryParams = toSignal(this._Route.queryParamMap, {
     initialValue: this._Route.snapshot.queryParamMap,

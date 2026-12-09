@@ -1,5 +1,21 @@
 <div class="page-container">
     <div class="main-content scrollbar-hidden">
+        @if(_Login.isAdmin){
+        <button kendoButton class="btn btn-primary" (click)="this.OpenPopUpForm(_DynamicFormPopUp)">Add Series</button>
+        <br />
+        <br />
+        <br />
+        }
+        <app-carousel-design-2 [_Slides]="_Series()"></app-carousel-design-2>
+        <br />
+        <br />
         <app-metric-block-4 [_MetricBlocks]="_FilteredItems()"></app-metric-block-4>
     </div>
 </div>
+
+<app-popup #_DynamicFormPopUp
+    [_Title]="this._SeriesService.series().find((x) => x.series_id === _CurrentTargetedId)?.series_name ?? 'New Series'"
+    _PopUpWidth="1100px">
+    <app-smart-form #_DynamicFormComponent [_FormFields]="_DynamicForm" [_ButtonsList]="_DynamicFormButtonsList"
+        [_TabMode]="true"></app-smart-form>
+</app-popup>
