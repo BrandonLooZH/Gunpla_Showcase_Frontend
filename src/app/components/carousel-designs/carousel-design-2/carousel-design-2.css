@@ -202,6 +202,7 @@
 
 .arrow:focus-visible,
 .dot:focus-visible,
+.edit-btn:focus-visible,
 .card:focus-visible {
   outline: 2px solid var(--carousel-accent);
   outline-offset: 0.1875rem;
@@ -217,6 +218,40 @@
   color: var(--carousel-accent);
   background: linear-gradient(135deg, var(--color-info-3), var(--color-bg-surface-raised));
   user-select: none;
+}
+
+.edit-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg-surface-raised);
+  color: var(--carousel-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.edit-btn:hover {
+  background: var(--carousel-accent);
+  border-color: var(--carousel-accent);
+  color: var(--color-bg-page);
+}
+.edit-btn svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 @media (prefers-reduced-motion: reduce) {

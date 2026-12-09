@@ -1,4 +1,13 @@
-import { Component, ElementRef, computed, effect, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  effect,
+  input,
+  signal,
+  viewChild,
+  output,
+} from '@angular/core';
 import { I_CarouselSlide } from '../carousel.models';
 
 @Component({
@@ -79,6 +88,11 @@ export class CarouselDesign2 {
 
   initial(s: I_CarouselSlide): string {
     return Array.from(s._Title.trim())[0]?.toUpperCase() ?? '?';
+  }
+
+  edit(s: I_CarouselSlide, i: number, e: MouseEvent) {
+    e.stopPropagation(); // don't trigger the card's own _OnClick
+    s._OnEdit?.({ _Slide: s, _Index: i, _Native: e });
   }
 
   private calcPerView(): number {

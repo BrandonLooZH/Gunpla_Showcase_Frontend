@@ -18,6 +18,7 @@ export interface I_CarouselSlide {
 
   // per-slide actions, all optional
   _OnClick?: (event: I_CarouselSlideEvent) => void;
+  _OnEdit?: (event: I_CarouselSlideEvent) => void;
   _OnHoverStart?: (event: I_CarouselSlideEvent) => void;
   _OnHoverEnd?: (event: I_CarouselSlideEvent) => void;
 }

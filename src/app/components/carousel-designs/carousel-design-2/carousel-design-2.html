@@ -8,6 +8,16 @@
         (keydown.space)="activate(s, i); $event.preventDefault()"
         (pointerenter)="hoverStart(s, i, $event); play($event)" (pointerleave)="hoverEnd(s, i, $event); stop($event)"
         (focusin)="play($event)" (focusout)="stop($event)">
+        @if (s._OnEdit) {
+        <button type="button" class="edit-btn" [attr.aria-label]="'Edit ' + s._Title" (click)="edit(s, i, $event)"
+          (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+            <path d="M13.5 6.5l4 4" />
+          </svg>
+        </button>
+        }
+
         @if (s._ImagePath) {
         <img class="thumb" [src]="s._ImagePath" alt="" />
         } @else {
