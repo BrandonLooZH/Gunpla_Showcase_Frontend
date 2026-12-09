@@ -172,6 +172,25 @@ export class SmartForm implements AfterViewInit, OnDestroy {
     }
   }
 
+  // Accepts a single URL string, string[], or I_PhotoItem[] and always returns I_PhotoItem[]
+  private toPhotoItems(value: unknown): I_PhotoItem[] {
+    if (!value) return [];
+    const list = Array.isArray(value) ? value : [value];
+
+    return list
+      .filter((item) => !!item)
+      .map((item) =>
+        typeof item === 'string'
+          ? ({
+              _Id: crypto.randomUUID(),
+              _Url: item,
+              _IsExisting: true,
+              _MediaType: this.inferMediaType(item),
+            } as I_PhotoItem)
+          : (item as I_PhotoItem),
+      );
+  }
+
   onPreviewImageLoad(content: C_FormContent, event: Event): void {
     this.previewImageEls.set(content._FormControlName, event.target as HTMLImageElement);
     if (content._AllowCrop) this.resetCropBox(content);
@@ -692,24 +711,5 @@ export class SmartForm implements AfterViewInit, OnDestroy {
     const maxScroll = el.scrollWidth - el.clientWidth;
     this.canScrollLeft.set(el.scrollLeft > 2);
     this.canScrollRight.set(el.scrollLeft < maxScroll - 2);
-  }
-
-  // Accepts a single URL string, string[], or I_PhotoItem[] and always returns I_PhotoItem[]
-  private toPhotoItems(value: unknown): I_PhotoItem[] {
-    if (!value) return [];
-    const list = Array.isArray(value) ? value : [value];
-
-    return list
-      .filter((item) => !!item)
-      .map((item) =>
-        typeof item === 'string'
-          ? ({
-              _Id: crypto.randomUUID(),
-              _Url: item,
-              _IsExisting: true,
-              _MediaType: this.inferMediaType(item),
-            } as I_PhotoItem)
-          : (item as I_PhotoItem),
-      );
   }
 }
