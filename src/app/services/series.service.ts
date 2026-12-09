@@ -35,7 +35,9 @@ export class SeriesService {
     form.append('series_short_form', payload.series_short_form);
     images.forEach((file) => form.append('files', file));
 
-    return this.http.post<I_ApiResponse<I_SeriesInfo>>(`${this.baseUrl}/register`, form);
+    return this.http
+      .post<I_ApiResponse<I_SeriesInfo>>(`${this.baseUrl}/register`, form)
+      .pipe(tap((res) => this.series.update((list) => [...list, res.data])));
   }
 
   // GET /series/all   (public)
@@ -64,7 +66,15 @@ export class SeriesService {
     });
     images.forEach((file) => form.append('files', file));
 
-    return this.http.patch<I_ApiResponse<I_SeriesInfo>>(`${this.baseUrl}/${series_id}`, form);
+    return this.http
+      .patch<I_ApiResponse<I_SeriesInfo>>(`${this.baseUrl}/${series_id}`, form)
+      .pipe(
+        tap((res) =>
+          this.series.update((list) =>
+            list.map((g) => (g.series_id === res.data.series_id ? res.data : g)),
+          ),
+        ),
+      );
   }
 
   // DELETE /series/:series_id/images?url=...   (admin only; removes ONE image per call)
@@ -72,9 +82,11 @@ export class SeriesService {
     seriesId: number,
     imageUrl: string,
   ): Observable<I_ApiResponse<I_SeriesInfo>> {
-    return this.http.delete<I_ApiResponse<I_SeriesInfo>>(`${this.baseUrl}/${seriesId}/images`, {
-      params: { url: imageUrl },
-    });
+    return this.http
+      .delete<I_ApiResponse<I_SeriesInfo>>(`${this.baseUrl}/${seriesId}/images`, {
+        params: { url: imageUrl },
+      })
+      .pipe(tap(() => this.series.update((list) => list.filter((g) => g.series_id !== seriesId))));
   }
 
   // DELETE /series/:series_id   (admin only; 409 if gunpla still use this series)

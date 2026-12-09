@@ -77,9 +77,69 @@ export class Grades {
     return [
       new C_SmartFormButton('Confirm', () => {
         if (this._CurrentTargetedId) {
-          this._Notification.success('Grade Update', 'Congratulation', 5);
+          if (
+            this._DynamicForm._Fields[this._DynamicFormComponent.activeFieldIndex()]._FieldName ===
+            'Delete Grade'
+          ) {
+            this._GradesService.DeleteTargetGrade(this._CurrentTargetedId).subscribe({
+              next: (result) => {
+                this._Notification.success(
+                  `${this._GradesService.grades().find((x) => x.grade_id === this._CurrentTargetedId)?.grade_name} deleted`,
+                  'Congratulation',
+                  5,
+                );
+                this.ClosePopUpForm();
+              },
+              error: (err) => {
+                this._Notification.error(err.error?.message ?? 'Failed to remove');
+              },
+            });
+          } else {
+            const data = this._DynamicFormComponent.toSubmit();
+            const { newFiles } = data['grade_image'];
+
+            this._GradesService
+              .UpdateTargetGrade(
+                {
+                  grade_id: this._CurrentTargetedId,
+                  grade_name: data['grade_name'],
+                },
+                newFiles[0],
+              )
+              .subscribe({
+                next: (res) => {
+                  this._Notification.success(
+                    `${res.data.grade_name} updated`,
+                    'Congratulation',
+                    5,
+                  );
+                  this.ClosePopUpForm();
+                },
+                error: (err) => {
+                  this._Notification.error(err.error?.message ?? 'Failed to update');
+                },
+              });
+          }
         } else {
-          this._Notification.success('Grade Added', 'Congratulation', 5);
+          const data = this._DynamicFormComponent.toSubmit();
+          const { newFiles } = data['grade_image'];
+
+          this._GradesService
+            .RegisterGrade(
+              {
+                grade_name: data['grade_name'],
+              },
+              newFiles[0],
+            )
+            .subscribe({
+              next: (res) => {
+                this._Notification.success('New grade Added', 'Congratulation', 5);
+                this.ClosePopUpForm();
+              },
+              error: (err) => {
+                this._Notification.error(err.error?.message ?? 'Failed to add');
+              },
+            });
         }
       }),
       new C_SmartFormButton(

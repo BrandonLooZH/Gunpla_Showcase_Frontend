@@ -77,9 +77,71 @@ export class Series {
     return [
       new C_SmartFormButton('Confirm', () => {
         if (this._CurrentTargetedId) {
-          this._Notification.success('Series Updated', 'Congratulation', 5);
+          if (
+            this._DynamicForm._Fields[this._DynamicFormComponent.activeFieldIndex()]._FieldName ===
+            'Delete Series'
+          ) {
+            this._SeriesService.DeleteTargetSeries(this._CurrentTargetedId).subscribe({
+              next: (result) => {
+                this._Notification.success(
+                  `${this._SeriesService.series().find((x) => x.series_id === this._CurrentTargetedId)?.series_name}|${this._SeriesService.series().find((x) => x.series_id === this._CurrentTargetedId)?.series_short_form} deleted`,
+                  'Congratulation',
+                  5,
+                );
+                this.ClosePopUpForm();
+              },
+              error: (err) => {
+                this._Notification.error(err.error?.message ?? 'Failed to remove');
+              },
+            });
+          } else {
+            const data = this._DynamicFormComponent.toSubmit();
+            const { newFiles } = data['series_images'];
+
+            this._SeriesService
+              .UpdateTargetSeries(
+                {
+                  series_id: this._CurrentTargetedId,
+                  series_name: data['series_name'],
+                  series_short_form: data['series_shortform'],
+                },
+                newFiles,
+              )
+              .subscribe({
+                next: (res) => {
+                  this._Notification.success(
+                    `${res.data.series_name}|${res.data.series_short_form} updated`,
+                    'Congratulation',
+                    5,
+                  );
+                  this.ClosePopUpForm();
+                },
+                error: (err) => {
+                  this._Notification.error(err.error?.message ?? 'Failed to update');
+                },
+              });
+          }
         } else {
-          this._Notification.success('New Series Added', 'Congratulation', 5);
+          const data = this._DynamicFormComponent.toSubmit();
+          const { newFiles } = data['series_images'];
+
+          this._SeriesService
+            .RegisterSeries(
+              {
+                series_name: data['series_name'],
+                series_short_form: data['series_shortform'],
+              },
+              newFiles,
+            )
+            .subscribe({
+              next: (res) => {
+                this._Notification.success('New series added', 'Congratulation', 5);
+                this.ClosePopUpForm();
+              },
+              error: (err) => {
+                this._Notification.error(err.error?.message ?? 'Failed to add');
+              },
+            });
         }
       }),
       new C_SmartFormButton(
@@ -148,7 +210,6 @@ export class Series {
     if (id) {
       const target = this._SeriesService.series().find((x) => x.series_id === id);
       if (target) {
-        console.log(target);
         this._CurrentTargetedId = id;
         this._DynamicFormComponent?.patch({
           series_name: target.series_name,

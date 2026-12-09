@@ -33,7 +33,9 @@ export class GradesService {
     form.append('grade_name', payload.grade_name);
     if (image) form.append('files', image);
 
-    return this.http.post<I_ApiResponse<I_GradeInfo>>(`${this.baseUrl}/register`, form);
+    return this.http
+      .post<I_ApiResponse<I_GradeInfo>>(`${this.baseUrl}/register`, form)
+      .pipe(tap((res) => this.grades.update((list) => [...list, res.data])));
   }
 
   // GET /grades/all   (public)
@@ -62,11 +64,21 @@ export class GradesService {
     });
     if (image) form.append('files', image);
 
-    return this.http.patch<I_ApiResponse<I_GradeInfo>>(`${this.baseUrl}/${grade_id}`, form);
+    return this.http
+      .patch<I_ApiResponse<I_GradeInfo>>(`${this.baseUrl}/${grade_id}`, form)
+      .pipe(
+        tap((res) =>
+          this.grades.update((list) =>
+            list.map((g) => (g.grade_id === res.data.grade_id ? res.data : g)),
+          ),
+        ),
+      );
   }
 
   // DELETE /grades/:grade_id   (admin only; 409 if gunpla still use this grade)
   DeleteTargetGrade(gradeId: number): Observable<I_ApiResponse<null>> {
-    return this.http.delete<I_ApiResponse<null>>(`${this.baseUrl}/${gradeId}`);
+    return this.http
+      .delete<I_ApiResponse<null>>(`${this.baseUrl}/${gradeId}`)
+      .pipe(tap(() => this.grades.update((list) => list.filter((g) => g.grade_id !== gradeId))));
   }
 }
