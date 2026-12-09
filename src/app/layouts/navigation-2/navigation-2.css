@@ -232,6 +232,14 @@ img.main-nav__avatar {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
+
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nav-dropdown li {
+  flex-shrink: 0;
 }
 
 .nav-dropdown a {
