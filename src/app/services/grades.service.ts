@@ -81,4 +81,17 @@ export class GradesService {
       .delete<I_ApiResponse<null>>(`${this.baseUrl}/${gradeId}`)
       .pipe(tap(() => this.grades.update((list) => list.filter((g) => g.grade_id !== gradeId))));
   }
+
+  // DELETE /grades/:grade_id/image   (admin only; clears the image)
+  DeleteTargetGradeImage(gradeId: number): Observable<I_ApiResponse<I_GradeInfo>> {
+    return this.http
+      .delete<I_ApiResponse<I_GradeInfo>>(`${this.baseUrl}/${gradeId}/image`)
+      .pipe(
+        tap((res) =>
+          this.grades.update((list) =>
+            list.map((g) => (g.grade_id === res.data.grade_id ? res.data : g)),
+          ),
+        ),
+      );
+  }
 }
