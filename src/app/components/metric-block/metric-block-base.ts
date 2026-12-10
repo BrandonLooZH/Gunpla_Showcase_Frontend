@@ -4,7 +4,7 @@ import {
   C_MetricBlockValue_Listed,
   C_MetricBlockValue_Summarized,
   E_MetricBlockType,
-} from './metric-block.models'; 
+} from './metric-block.models';
 
 @Directive()
 export abstract class MetricBlockBase {
@@ -36,6 +36,10 @@ export abstract class MetricBlockBase {
 
   handleHoverEnd(block: C_MetricBlockDetails): void {
     block._OnHoverEnd?.();
+  }
+
+  handleEdit(block: C_MetricBlockDetails): void {
+    block._OnEdit?.();
   }
 
   gridColumn(block: C_MetricBlockDetails): string {

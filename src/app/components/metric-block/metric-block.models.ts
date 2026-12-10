@@ -93,6 +93,7 @@ interface I_MetricBlockOptions {
   _OnClick?: () => void;
   _OnHover?: () => void;
   _OnHoverEnd?: () => void;
+  _OnEdit?: () => void;
   _CustomTemplate?: TemplateRef<any>;
   _ColStart?: number;
   _RowStart?: number;
@@ -114,6 +115,7 @@ export class C_MetricBlockDetails {
   _OnClick?: () => void;
   _OnHover?: () => void;
   _OnHoverEnd?: () => void;
+  _OnEdit?: () => void;
   _Value: C_MetricBlockValue_Summarized | C_MetricBlockValue_Listed[];
   _MetricBlockType: E_MetricBlockType;
   _ShowIcon?: boolean;
@@ -149,6 +151,7 @@ export class C_MetricBlockDetails {
     this._OnClick = optionalValues._OnClick;
     this._OnHover = optionalValues._OnHover;
     this._OnHoverEnd = optionalValues._OnHoverEnd;
+    this._OnEdit = optionalValues._OnEdit;
     this._CustomTemplate = optionalValues._CustomTemplate;
     this._ColStart = optionalValues._ColStart;
     this._RowStart = optionalValues._RowStart;

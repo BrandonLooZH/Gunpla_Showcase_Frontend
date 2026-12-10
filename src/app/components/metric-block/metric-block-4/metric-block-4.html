@@ -1,3 +1,21 @@
+<ng-template #cardActions let-block>
+  @if (block._OnEdit || actionsTemplate()) {
+  <div class="actions" (click)="$event.stopPropagation()">
+    @if (block._OnEdit) {
+    <button type="button" class="edit-btn" title="Edit" aria-label="Edit" (click)="handleEdit(block)">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+        <path d="M13.5 6.5l4 4" />
+      </svg>
+    </button>
+    }
+    @if (actionsTemplate(); as tpl) {
+    <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+    }
+  </div>
+  }
+</ng-template>
+
 <div class="metric-block-container">
   @for (block of _MetricBlocks(); track $index) {
   @if (block._MetricBlockType === E_MetricBlockType.summarizedMetricBlock) {
@@ -30,11 +48,10 @@
       </div>
     </div>
 
-    @if (actionsTemplate(); as tpl) {
     <div class="actions" (click)="$event.stopPropagation()">
-      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+      <ng-container *ngTemplateOutlet="cardActions; context: { $implicit: block }" />
     </div>
-    }
+
   </div>
   }
   } @else if (block._MetricBlockType === E_MetricBlockType.listedMetricBlock) {
@@ -62,11 +79,10 @@
       }
     </div>
 
-    @if (actionsTemplate(); as tpl) {
     <div class="actions" (click)="$event.stopPropagation()">
-      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+      <ng-container *ngTemplateOutlet="cardActions; context: { $implicit: block }" />
     </div>
-    }
+
   </div>
   }
   } @else if (block._MetricBlockType === E_MetricBlockType.customMetricBlock) {
@@ -78,11 +94,10 @@
       <ng-container *ngTemplateOutlet="block._CustomTemplate ?? null; context: { $implicit: block._Value }" />
     </div>
 
-    @if (actionsTemplate(); as tpl) {
     <div class="actions" (click)="$event.stopPropagation()">
-      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: block }" />
+      <ng-container *ngTemplateOutlet="cardActions; context: { $implicit: block }" />
     </div>
-    }
+
   </div>
   }
   }
