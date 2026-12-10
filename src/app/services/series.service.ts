@@ -86,11 +86,19 @@ export class SeriesService {
       .delete<I_ApiResponse<I_SeriesInfo>>(`${this.baseUrl}/${seriesId}/images`, {
         params: { url: imageUrl },
       })
-      .pipe(tap(() => this.series.update((list) => list.filter((g) => g.series_id !== seriesId))));
+      .pipe(
+        tap((res) =>
+          this.series.update((list) =>
+            list.map((s) => (s.series_id === res.data.series_id ? res.data : s)),
+          ),
+        ),
+      );
   }
 
   // DELETE /series/:series_id   (admin only; 409 if gunpla still use this series)
   DeleteTargetSeries(seriesId: number): Observable<I_ApiResponse<null>> {
-    return this.http.delete<I_ApiResponse<null>>(`${this.baseUrl}/${seriesId}`);
+    return this.http
+      .delete<I_ApiResponse<null>>(`${this.baseUrl}/${seriesId}`)
+      .pipe(tap(() => this.series.update((list) => list.filter((s) => s.series_id !== seriesId))));
   }
 }

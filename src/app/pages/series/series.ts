@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { map } from 'rxjs';
+import { Observable, forkJoin, of, switchMap } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { GradesService } from '../../services/grades.service';
@@ -39,16 +39,7 @@ import { Button } from '@progress/kendo-angular-buttons';
 import { KENDO_CHECKBOX, TextBoxComponent, TextBoxModule } from '@progress/kendo-angular-inputs';
 
 @Component({
-  imports: [
-    MetricBlock4,
-    CarouselDesign2,
-    Button,
-    KENDO_CHECKBOX,
-    TextBoxComponent,
-    TextBoxModule,
-    Popup,
-    SmartForm,
-  ],
+  imports: [MetricBlock4, CarouselDesign2, Button, KENDO_CHECKBOX, TextBoxModule, Popup, SmartForm],
   selector: 'app-series',
   styleUrl: './series.css',
   templateUrl: './series.html',
@@ -81,13 +72,15 @@ export class Series {
             this._DynamicForm._Fields[this._DynamicFormComponent.activeFieldIndex()]._FieldName ===
             'Delete Series'
           ) {
+            // read the name BEFORE deleting; the service removes it from the signal
+            const target = this._SeriesService
+              .series()
+              .find((x) => x.series_id === this._CurrentTargetedId);
+            const label = `${target?.series_name}|${target?.series_short_form}`;
+
             this._SeriesService.DeleteTargetSeries(this._CurrentTargetedId).subscribe({
-              next: (result) => {
-                this._Notification.success(
-                  `${this._SeriesService.series().find((x) => x.series_id === this._CurrentTargetedId)?.series_name}|${this._SeriesService.series().find((x) => x.series_id === this._CurrentTargetedId)?.series_short_form} deleted`,
-                  'Congratulation',
-                  5,
-                );
+              next: () => {
+                this._Notification.success(`${label} deleted`, 'Congratulation', 5);
                 this.ClosePopUpForm();
               },
               error: (err) => {
@@ -96,16 +89,36 @@ export class Series {
             });
           } else {
             const data = this._DynamicFormComponent.toSubmit();
-            const { newFiles } = data['series_images'];
+            const images = data['series_images'];
+            const newFiles: File[] = images?.newFiles ?? [];
+            const keptUrls: string[] | undefined = images?.existingUrls;
 
-            this._SeriesService
-              .UpdateTargetSeries(
-                {
-                  series_id: this._CurrentTargetedId,
-                  series_name: data['series_name'],
-                  series_short_form: data['series_shortform'],
-                },
-                newFiles,
+            const original =
+              this._SeriesService.series().find((x) => x.series_id === this._CurrentTargetedId)
+                ?.series_images ?? [];
+            // if the form didn't report the field at all, delete nothing
+            const removed = keptUrls ? original.filter((url) => !keptUrls.includes(url)) : [];
+
+            const deletes$: Observable<unknown> = removed.length
+              ? forkJoin(
+                  removed.map((url) =>
+                    this._SeriesService.DeleteTargetSeriesImage(this._CurrentTargetedId, url),
+                  ),
+                )
+              : of(null);
+
+            deletes$
+              .pipe(
+                switchMap(() =>
+                  this._SeriesService.UpdateTargetSeries(
+                    {
+                      series_id: this._CurrentTargetedId,
+                      series_name: data['series_name'],
+                      series_short_form: data['series_shortform'],
+                    },
+                    newFiles,
+                  ),
+                ),
               )
               .subscribe({
                 next: (res) => {
@@ -116,14 +129,12 @@ export class Series {
                   );
                   this.ClosePopUpForm();
                 },
-                error: (err) => {
-                  this._Notification.error(err.error?.message ?? 'Failed to update');
-                },
+                error: (err) => this._Notification.error(err.error?.message ?? 'Failed to update'),
               });
           }
         } else {
           const data = this._DynamicFormComponent.toSubmit();
-          const { newFiles } = data['series_images'];
+          const newFiles: File[] = data['series_images']?.newFiles ?? [];
 
           this._SeriesService
             .RegisterSeries(
@@ -134,7 +145,7 @@ export class Series {
               newFiles,
             )
             .subscribe({
-              next: (res) => {
+              next: () => {
                 this._Notification.success('New series added', 'Congratulation', 5);
                 this.ClosePopUpForm();
               },
@@ -144,13 +155,7 @@ export class Series {
             });
         }
       }),
-      new C_SmartFormButton(
-        'Cancel',
-        () => {
-          this.ClosePopUpForm();
-        },
-        E_ButtonVariant.Danger,
-      ),
+      new C_SmartFormButton('Cancel', () => this.ClosePopUpForm(), E_ButtonVariant.Danger),
     ];
   }
 
