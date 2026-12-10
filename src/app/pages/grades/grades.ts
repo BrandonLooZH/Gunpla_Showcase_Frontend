@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
-import { map } from 'rxjs';
+import { Observable, of, switchMap } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { GradesService } from '../../services/grades.service';
@@ -39,16 +39,7 @@ import { Button } from '@progress/kendo-angular-buttons';
 import { KENDO_CHECKBOX, TextBoxComponent, TextBoxModule } from '@progress/kendo-angular-inputs';
 
 @Component({
-  imports: [
-    MetricBlock4,
-    CarouselDesign2,
-    Button,
-    KENDO_CHECKBOX,
-    TextBoxComponent,
-    TextBoxModule,
-    Popup,
-    SmartForm,
-  ],
+  imports: [MetricBlock4, CarouselDesign2, Button, KENDO_CHECKBOX, TextBoxModule, Popup, SmartForm],
   selector: 'app-grades',
   styleUrl: './grades.css',
   templateUrl: './grades.html',
@@ -81,13 +72,13 @@ export class Grades {
             this._DynamicForm._Fields[this._DynamicFormComponent.activeFieldIndex()]._FieldName ===
             'Delete Grade'
           ) {
+            const name = this._GradesService
+              .grades()
+              .find((x) => x.grade_id === this._CurrentTargetedId)?.grade_name;
+
             this._GradesService.DeleteTargetGrade(this._CurrentTargetedId).subscribe({
-              next: (result) => {
-                this._Notification.success(
-                  `${this._GradesService.grades().find((x) => x.grade_id === this._CurrentTargetedId)?.grade_name} deleted`,
-                  'Congratulation',
-                  5,
-                );
+              next: () => {
+                this._Notification.success(`${name} deleted`, 'Congratulation', 5);
                 this.ClosePopUpForm();
               },
               error: (err) => {
@@ -96,50 +87,52 @@ export class Grades {
             });
           } else {
             const data = this._DynamicFormComponent.toSubmit();
-            const { newFiles } = data['grade_image'];
+            const images = data['grade_image'];
+            const newFile: File | null = images?.newFiles?.[0] ?? null;
+            const keptUrls: string[] = images?.existingUrls ?? [];
 
-            this._GradesService
-              .UpdateTargetGrade(
-                {
-                  grade_id: this._CurrentTargetedId,
-                  grade_name: data['grade_name'],
-                },
-                newFiles[0],
+            const originalImage =
+              this._GradesService.grades().find((x) => x.grade_id === this._CurrentTargetedId)
+                ?.grade_image ?? null;
+
+            // cleared = it had an image, the form no longer keeps it, and no replacement was chosen.
+            // (A replacement upload already replaces and deletes the old one on the backend.)
+            const cleared = !!originalImage && !keptUrls.includes(originalImage) && !newFile;
+
+            const clear$: Observable<unknown> = cleared
+              ? this._GradesService.DeleteTargetGradeImage(this._CurrentTargetedId)
+              : of(null);
+
+            clear$
+              .pipe(
+                switchMap(() =>
+                  this._GradesService.UpdateTargetGrade(
+                    { grade_id: this._CurrentTargetedId, grade_name: data['grade_name'] },
+                    newFile,
+                  ),
+                ),
               )
               .subscribe({
                 next: (res) => {
-                  this._Notification.success(
-                    `${res.data.grade_name} updated`,
-                    'Congratulation',
-                    5,
-                  );
+                  this._Notification.success(`${res.data.grade_name} updated`, 'Congratulation', 5);
                   this.ClosePopUpForm();
                 },
-                error: (err) => {
-                  this._Notification.error(err.error?.message ?? 'Failed to update');
-                },
+                error: (err) => this._Notification.error(err.error?.message ?? 'Failed to update'),
               });
           }
         } else {
           const data = this._DynamicFormComponent.toSubmit();
-          const { newFiles } = data['grade_image'];
+          const newFile: File | null = data['grade_image']?.newFiles?.[0] ?? null;
 
-          this._GradesService
-            .RegisterGrade(
-              {
-                grade_name: data['grade_name'],
-              },
-              newFiles[0],
-            )
-            .subscribe({
-              next: (res) => {
-                this._Notification.success('New grade Added', 'Congratulation', 5);
-                this.ClosePopUpForm();
-              },
-              error: (err) => {
-                this._Notification.error(err.error?.message ?? 'Failed to add');
-              },
-            });
+          this._GradesService.RegisterGrade({ grade_name: data['grade_name'] }, newFile).subscribe({
+            next: () => {
+              this._Notification.success('New grade Added', 'Congratulation', 5);
+              this.ClosePopUpForm();
+            },
+            error: (err) => {
+              this._Notification.error(err.error?.message ?? 'Failed to add');
+            },
+          });
         }
       }),
       new C_SmartFormButton(
