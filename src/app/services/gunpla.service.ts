@@ -1,6 +1,6 @@
 import { Service, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from './environment';
 import { I_ApiResponse } from './services.models';
 
@@ -38,14 +38,16 @@ export class GunplaService {
     form.append('is_favorite', String(payload.is_favorite ?? false));
     images.forEach((file) => form.append('files', file));
 
-    return this.http.post<I_ApiResponse<I_GunplaInfo>>(
-      `${this.baseUrl}/register`,
-      form,
-    );
+    return this.http
+      .post<I_ApiResponse<I_GunplaInfo>>(`${this.baseUrl}/register`, form)
+      .pipe(tap((res) => this.gunplas.update((list) => [...list, res.data])));
   }
 
+  // GunplaService
   GetAllGunpla(): Observable<I_ApiResponse<I_GunplaInfo[]>> {
-    return this.http.get<I_ApiResponse<I_GunplaInfo[]>>(`${this.baseUrl}/all`);
+    return this.http
+      .get<I_ApiResponse<I_GunplaInfo[]>>(`${this.baseUrl}/all`)
+      .pipe(tap((res) => this.gunplas.set(res.data)));
   }
 
   GetTargetGunpla(gunplaId: number): Observable<I_ApiResponse<I_GunplaInfo>> {
@@ -65,14 +67,21 @@ export class GunplaService {
     });
     images.forEach((file) => form.append('files', file));
 
-    return this.http.patch<I_ApiResponse<I_GunplaInfo>>(
-      `${this.baseUrl}/${gunpla_id}`,
-      form,
-    );
+    return this.http
+      .patch<I_ApiResponse<I_GunplaInfo>>(`${this.baseUrl}/${gunpla_id}`, form)
+      .pipe(
+        tap((res) =>
+          this.gunplas.update((list) =>
+            list.map((g) => (g.gunpla_id === res.data.gunpla_id ? res.data : g)),
+          ),
+        ),
+      );
   }
 
   DeleteTargetGunpla(gunplaId: number): Observable<I_ApiResponse<null>> {
-    return this.http.delete<I_ApiResponse<null>>(`${this.baseUrl}/${gunplaId}`);
+    return this.http
+      .delete<I_ApiResponse<null>>(`${this.baseUrl}/${gunplaId}`)
+      .pipe(tap(() => this.gunplas.update((list) => list.filter((g) => g.gunpla_id !== gunplaId))));
   }
 
   // removes ONE image per call; returns the updated gunpla
@@ -80,9 +89,16 @@ export class GunplaService {
     gunplaId: number,
     imageUrl: string,
   ): Observable<I_ApiResponse<I_GunplaInfo>> {
-    return this.http.delete<I_ApiResponse<I_GunplaInfo>>(
-      `${this.baseUrl}${gunplaId}/images`,
-      { params: { url: imageUrl } },
-    );
+    return this.http
+      .delete<I_ApiResponse<I_GunplaInfo>>(`${this.baseUrl}/${gunplaId}/images`, {
+        params: { url: imageUrl },
+      })
+      .pipe(
+        tap((res) =>
+          this.gunplas.update((list) =>
+            list.map((g) => (g.gunpla_id === res.data.gunpla_id ? res.data : g)),
+          ),
+        ),
+      );
   }
 }

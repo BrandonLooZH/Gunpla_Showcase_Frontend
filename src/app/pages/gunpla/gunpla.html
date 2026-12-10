@@ -1,1 +1,31 @@
-<p>gunpla works!</p>
+<div class="page-container">
+    <div class="main-content scrollbar-hidden">
+        <button kendoButton class="btn btn-primary" (click)="this._GradeId.set(null)">Clear Grade Filter</button>
+        <br />
+        <br />
+        <app-carousel-design-2 [_Slides]="_Grades()"></app-carousel-design-2>
+        <br />
+        <br />
+        <button kendoButton class="btn btn-primary" (click)="this._SeriesId.set(null)">Reset Series Filter</button>
+        <br />
+        <br />
+        <app-carousel-design-2 [_Slides]="_Series()"></app-carousel-design-2>
+        <br />
+        <br />
+        @if(_Login.isAdmin){
+        <button kendoButton class="btn btn-primary" (click)="this.OpenPopUpForm(_DynamicFormPopUp)">Add Gunpla</button>
+        <br />
+        <br />
+        <br />
+        }
+        <app-metric-block-4 [_MetricBlocks]="_FilteredItems()"></app-metric-block-4>
+
+    </div>
+</div>
+
+<app-popup #_DynamicFormPopUp
+    [_Title]="this._GradesService.grades().find((x) => x.grade_id === _CurrentTargetedId)?.grade_name ?? 'New Grade'"
+    _PopUpWidth="1100px">
+    <app-smart-form #_DynamicFormComponent [_FormFields]="_DynamicForm" [_ButtonsList]="_DynamicFormButtonsList"
+        [_TabMode]="true"></app-smart-form>
+</app-popup>
