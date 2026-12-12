@@ -38,8 +38,11 @@
     <li>
       <button type="button" #item class="item" [class.active]="i === index()"
         [attr.aria-current]="i === index() ? 'true' : null" (click)="select(i)">
+        @if (s._ImagePath) {
+        <img class="item__thumb" [src]="s._ImagePath" alt="" />
+        } @else {
         <span class="item__thumb">{{ initial(s) }}</span>
-
+        }
         <span class="item__title">{{ s._Title }}</span>
 
         @if (i === index() && hasTimer(s)) {
