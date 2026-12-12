@@ -15,6 +15,7 @@ export interface I_CarouselSlide {
   _VideoPath?: string;
   _IsVideoMuted?: boolean;
   _ToNextInterval?: number;
+  _Selected?: boolean;
 
   // per-slide actions, all optional
   _OnClick?: (event: I_CarouselSlideEvent) => void;

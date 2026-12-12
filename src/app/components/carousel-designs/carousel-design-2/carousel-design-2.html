@@ -3,7 +3,8 @@
   <div class="viewport">
     <ul #track class="track" [style.--i]="index()" [style.--pv]="perView()">
       @for (s of _Slides(); track $index; let i = $index) {
-      <li class="card" [class.clickable]="!!s._OnClick" [attr.tabindex]="s._OnClick ? 0 : null"
+      <li class="card" [class.selected]="s._Selected" [attr.aria-pressed]="s._OnClick ? !!s._Selected : null"
+        [class.clickable]="!!s._OnClick" [attr.tabindex]="s._OnClick ? 0 : null"
         [attr.role]="s._OnClick ? 'button' : null" (click)="activate(s, i, $event)" (keydown.enter)="activate(s, i)"
         (keydown.space)="activate(s, i); $event.preventDefault()"
         (pointerenter)="hoverStart(s, i, $event); play($event)" (pointerleave)="hoverEnd(s, i, $event); stop($event)"

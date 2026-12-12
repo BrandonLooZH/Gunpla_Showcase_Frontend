@@ -242,18 +242,23 @@ export class Series {
       .series()
       .map((sr) => ({ ...sr, count: counts.get(sr.series_id) ?? 0 }))
       .sort((a, b) => b.count - a.count || a.series_name.localeCompare(b.series_name))
-      .map((sr) => ({
-        _Title: sr.series_name,
-        _Subtitle: `#${sr.series_short_form}`,
-        _ImagePath: sr.series_images?.[0] ?? '',
-        _OnClick:
-          sr.count > 0
-            ? () => this._Router.navigate(['/series'], { queryParams: { series_id: sr.series_id } })
+      .map((sr) => {
+        const selected = this._SeriesId() === sr.series_id;
+        return {
+          _Title: sr.series_name,
+          _Subtitle: `#${sr.series_short_form}`,
+          _Selected: selected,
+          _ImagePath: sr.series_images?.[0] ?? '',
+          _OnClick:
+            sr.count > 0
+              ? () =>
+                  this._Router.navigate(['/series'], { queryParams: { series_id: sr.series_id } })
+              : undefined,
+          _OnEdit: this._Login.isAdmin
+            ? (e) => this.OpenPopUpForm(this._DynamicFormPopUp, sr.series_id)
             : undefined,
-        _OnEdit: this._Login.isAdmin
-          ? (e) => this.OpenPopUpForm(this._DynamicFormPopUp, sr.series_id)
-          : undefined,
-      }));
+        };
+      });
   });
 
   private _QueryParams = toSignal(this._Route.queryParamMap, {

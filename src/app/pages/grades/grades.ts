@@ -223,17 +223,21 @@ export class Grades {
       .grades()
       .map((gr) => ({ ...gr, count: counts.get(gr.grade_id) ?? 0 }))
       .sort((a, b) => b.count - a.count || a.grade_name.localeCompare(b.grade_name))
-      .map((gr) => ({
-        _Title: gr.grade_name,
-        _ImagePath: gr.grade_image,
-        _OnClick:
-          gr.count > 0
-            ? () => this._Router.navigate(['/grades'], { queryParams: { grade_id: gr.grade_id } })
+      .map((gr) => {
+        const selected = this._GradeId() === gr.grade_id;
+        return {
+          _Title: gr.grade_name,
+          _ImagePath: gr.grade_image,
+          _Selected: selected,
+          _OnClick:
+            gr.count > 0
+              ? () => this._Router.navigate(['/grades'], { queryParams: { grade_id: gr.grade_id } })
+              : undefined,
+          _OnEdit: this._Login.isAdmin
+            ? (e) => this.OpenPopUpForm(this._DynamicFormPopUp, gr.grade_id)
             : undefined,
-        _OnEdit: this._Login.isAdmin
-          ? (e) => this.OpenPopUpForm(this._DynamicFormPopUp, gr.grade_id)
-          : undefined,
-      }));
+        };
+      });
   });
 
   private _QueryParams = toSignal(this._Route.queryParamMap, {

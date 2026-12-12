@@ -69,6 +69,19 @@
     0 0.5rem 1.5rem rgba(0, 0, 0, 0.4);
 }
 
+.card.selected,
+.card.selected:hover {
+  border-color: var(--carousel-accent);
+  box-shadow:
+    0 0 0 2px var(--carousel-accent),
+    var(--glow-accent);
+  background: color-mix(in srgb, var(--carousel-accent) 18%, var(--carousel-card-bg));
+}
+
+.card.selected .thumb {
+  border-color: var(--carousel-accent);
+}
+
 .thumb {
   position: absolute;
   top: calc(var(--carousel-thumb) / -2);
