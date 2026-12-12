@@ -125,38 +125,72 @@ export class NavigationService {
 
   private _BuildDropdown(source: 'grades' | 'series'): C_PageRoute[] {
     const gunpla = this._GunplaService.gunplas();
+
     if (source === 'grades') {
-      const usedGrades = new Set(gunpla.map((x) => x.gunpla_grade));
-      return this._GradesService
-        .grades()
-        .map(
-          (g) =>
-            new C_PageRoute(
-              'grades',
-              g.grade_name,
-              undefined,
-              true,
-              undefined,
-              { grade_id: g.grade_id },
-              !usedGrades.has(g.grade_id),
-              g.grade_image,
-            ),
-        );
-    }
-    const usedSeries = new Set(gunpla.map((x) => x.gunpla_series_id));
-    return this._SeriesService.series().map(
-      (s) =>
-        new C_PageRoute(
-          'series',
-          s.series_short_form,
+      const used = new Set(gunpla.map((x) => x.gunpla_grade));
+
+      return this._GradesService.grades().map((g) => {
+        let path: string;
+        let params: { grade_id: number } | undefined;
+
+        switch (this._LoginServices.isAdmin) {
+          case true:
+            path = 'grades';
+            params = { grade_id: g.grade_id };
+            break;
+          case false:
+            path = 'gunpla';
+            break;
+        }
+
+        return new C_PageRoute(
+          path,
+          g.grade_name,
           undefined,
           true,
           undefined,
-          { series_id: s.series_id },
-          !usedSeries.has(s.series_id),
-          s?.series_images?.[0] ?? undefined, // use whatever your series interface calls it
-        ),
-    );
+          params,
+          !used.has(g.grade_id),
+          g.grade_image,
+          () => {
+            this._GunplaService.gradeId.set(g.grade_id);
+            this._GunplaService.seriesId.set(null);
+          },
+        );
+      });
+    }
+
+    const used = new Set(gunpla.map((x) => x.gunpla_series_id));
+
+    return this._SeriesService.series().map((s) => {
+      let path: string;
+      let params: { series_id: number } | undefined;
+
+      switch (this._LoginServices.isAdmin) {
+        case true:
+          path = 'series';
+          params = { series_id: s.series_id };
+          break;
+        case false:
+          path = 'gunpla';
+          break;
+      }
+
+      return new C_PageRoute(
+        path,
+        s.series_short_form,
+        undefined,
+        true,
+        undefined,
+        params,
+        !used.has(s.series_id),
+        s.series_images?.[0],
+        () => {
+          this._GunplaService.seriesId.set(s.series_id);
+          this._GunplaService.gradeId.set(null);
+        },
+      );
+    });
   }
 
   private _LoadPaths(layout: Type<unknown>): void {
@@ -181,9 +215,18 @@ export class NavigationService {
               (c.data?.['dropdown'] ?? []).map(
                 (d: any) => new C_PageRoute(d.path, d.title, d.icon, d.canShow ?? true),
               ),
+              undefined, // queryParams
+              false, // disabled
+              '', // image
+              c.path === 'gunpla' ? () => this._ResetGunplaFilter() : undefined,
             ),
         ),
     );
+  }
+
+  private _ResetGunplaFilter(): void {
+    this._GunplaService.gradeId.set(null);
+    this._GunplaService.seriesId.set(null);
   }
 
   /**

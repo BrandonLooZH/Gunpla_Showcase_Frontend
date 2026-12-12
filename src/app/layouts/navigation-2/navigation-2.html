@@ -35,7 +35,7 @@
                 routerLinkActive="active" [class.disabled]="sub._Disabled" [class.has-img]="!!sub._Image"
                 [attr.aria-label]="sub._Title" [attr.aria-disabled]="sub._Disabled"
                 [attr.title]="sub._Disabled ? 'No gunpla yet' : sub._Title"
-                (click)="sub._Disabled ? $event.preventDefault() : _NavLayout._CloseNow()">
+                (click)="sub._Disabled ? $event.preventDefault() : sub._OnClick?.(); !sub._Disabled && _NavLayout._CloseNow()">
                 @if (sub._Image) {
                 <img class="menu-bg" [src]="sub._Image" alt="" />
                 } @else {
@@ -51,7 +51,7 @@
       </kendo-popover>
       } @else {
       <!-- Plain link -->
-      <a [routerLink]="path._Path" routerLinkActive="active" [attr.title]="path._Title">
+      <a [routerLink]="path._Path" routerLinkActive="active" [attr.title]="path._Title" (click)="path._OnClick?.()">
         <span class="k-font-icon nav-icon" [ngClass]="path._Icon"></span>
         <span class="nav-label">{{ path._Title }}</span>
       </a>

@@ -11,6 +11,7 @@ export class C_PageRoute {
   _QueryParams?: Record<string, string | number>;
   _Disabled: boolean = false;
   _Image: string;
+  _OnClick?: () => void;
 
   constructor(
     path: string,
@@ -21,6 +22,7 @@ export class C_PageRoute {
     queryParams?: Record<string, string | number>,
     disabled: boolean = false,
     image: string = '',
+    onClick?: () => void,
   ) {
     this._Path = path;
     this._Title = title;
@@ -30,6 +32,7 @@ export class C_PageRoute {
     this._QueryParams = queryParams;
     this._Disabled = disabled;
     this._Image = image;
+    this._OnClick = onClick;
   }
 }
 

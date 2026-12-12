@@ -105,8 +105,8 @@ export class LoginServices {
   }
 
   get isAdmin(): boolean {
-  return this.payload?.role === 'admin';
-}
+    return this.payload?.role === 'admin';
+  }
 
   get userId(): number | null {
     return this.payload?.user_id ?? null;
@@ -147,6 +147,12 @@ export const authGuard: CanActivateFn = () => {
   if (auth.isLoggedIn) return true;
   auth.logout(); // clear any expired token
   return router.createUrlTree(['/login']);
+};
+
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(LoginServices);
+  const router = inject(Router);
+  return (auth.isLoggedIn && auth.isAdmin) || router.createUrlTree(['/gunpla']);
 };
 
 // blocks guests from pages that need a real account (edit profile, settings)
