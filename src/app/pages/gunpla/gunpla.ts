@@ -246,8 +246,6 @@ export class Gunpla {
     this._CurrentTargetedId = 0;
   }
 
-  _GradeId = signal<number | null>(null);
-
   _Grades = computed<I_CarouselSlide[]>(() => {
     const counts = new Map<number, number>();
     for (const g of this._GunplaService.gunplas()) {
@@ -258,14 +256,19 @@ export class Gunpla {
       .grades()
       .map((gr) => ({ ...gr, count: counts.get(gr.grade_id) ?? 0 }))
       .sort((a, b) => b.count - a.count || a.grade_name.localeCompare(b.grade_name))
-      .map((gr) => ({
-        _Title: gr.grade_name,
-        _ImagePath: gr.grade_image,
-        _OnClick: gr.count > 0 ? () => this._GradeId.set(gr.grade_id) : undefined,
-      }));
+      .map((gr) => {
+        const selected = this._GunplaService.gradeId() === gr.grade_id;
+        return {
+          _Title: gr.grade_name,
+          _ImagePath: gr.grade_image,
+          _Selected: selected,
+          _OnClick:
+            gr.count > 0
+              ? () => this._GunplaService.gradeId.set(selected ? null : gr.grade_id)
+              : undefined,
+        };
+      });
   });
-
-  _SeriesId = signal<number | null>(null);
 
   _Series = computed<I_CarouselSlide[]>(() => {
     const counts = new Map<number, number>();
@@ -277,17 +280,24 @@ export class Gunpla {
       .series()
       .map((sr) => ({ ...sr, count: counts.get(sr.series_id) ?? 0 }))
       .sort((a, b) => b.count - a.count || a.series_name.localeCompare(b.series_name))
-      .map((sr) => ({
-        _Title: sr.series_name,
-        _Subtitle: `#${sr.series_short_form}`,
-        _ImagePath: sr.series_images?.[0] ?? '',
-        _OnClick: sr.count > 0 ? () => this._SeriesId.set(sr.series_id) : undefined,
-      }));
+      .map((sr) => {
+        const selected = this._GunplaService.seriesId() === sr.series_id;
+        return {
+          _Title: sr.series_name,
+          _Subtitle: `#${sr.series_short_form}`,
+          _ImagePath: sr.series_images?.[0] ?? '',
+          _Selected: selected,
+          _OnClick:
+            sr.count > 0
+              ? () => this._GunplaService.seriesId.set(selected ? null : sr.series_id)
+              : undefined,
+        };
+      });
   });
 
   _FilteredItems = computed<C_MetricBlockDetails[]>(() => {
-    const gradeId = this._GradeId();
-    const series = this._SeriesId();
+    const gradeId = this._GunplaService.gradeId();
+    const series = this._GunplaService.seriesId();
 
     return this._GunplaService
       .gunplas()

@@ -26,6 +26,8 @@ export class GunplaService {
   private readonly baseUrl = `${environment.apiUrl}/gunpla`;
 
   readonly gunplas = signal<I_GunplaInfo[]>([]);
+  gradeId = signal<number | null>(null);
+  seriesId = signal<number | null>(null);
 
   RegisterGunpla(
     payload: T_GunplaCreate,
