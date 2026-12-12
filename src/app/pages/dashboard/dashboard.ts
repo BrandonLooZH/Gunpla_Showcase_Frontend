@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { GradesService } from '../../services/grades.service';
 import { SeriesService } from '../../services/series.service';
 import { GunplaService } from '../../services/gunpla.service';
+import { LoginServices } from '../../components/login/service/login-services.services';
+
 import { NotificationService } from '../../components/notification/Service/notification.service';
 import { SharedService } from '../../services/shared.service';
 import { CarouselDesign2 } from '../../components/carousel-designs/carousel-design-2/carousel-design-2';
@@ -21,6 +23,7 @@ export class Dashboard {
   private _GunplaService = inject(GunplaService);
   private _Notification = inject(NotificationService);
   private _Shared = inject(SharedService);
+  private _Login = inject(LoginServices);
   private _Router = inject(Router);
 
   ngOnInit() {
@@ -57,7 +60,18 @@ export class Dashboard {
         _ImagePath: gr.grade_image,
         _OnClick:
           gr.count > 0
-            ? () => this._Router.navigate(['/grades'], { queryParams: { grade_id: gr.grade_id } })
+            ? () => {
+                switch (this._Login.isAdmin) {
+                  case true:
+                    this._Router.navigate(['/grades'], { queryParams: { grade_id: gr.grade_id } });
+                    break;
+                  case false:
+                    this._GunplaService.gradeId.set(gr.grade_id);
+                    this._GunplaService.seriesId.set(null);
+                    this._Router.navigate(['/gunpla']);
+                    break;
+                }
+              }
             : undefined,
       }));
   });
@@ -78,7 +92,20 @@ export class Dashboard {
         _ImagePath: sr.series_images?.[0] ?? '',
         _OnClick:
           sr.count > 0
-            ? () => this._Router.navigate(['/series'], { queryParams: { series_id: sr.series_id } })
+            ? () => {
+                switch (this._Login.isAdmin) {
+                  case true:
+                    this._Router.navigate(['/series'], {
+                      queryParams: { series_id: sr.series_id },
+                    });
+                    break;
+                  case false:
+                    this._GunplaService.seriesId.set(sr.series_id);
+                    this._GunplaService.gradeId.set(null);
+                    this._Router.navigate(['/gunpla']);
+                    break;
+                }
+              }
             : undefined,
       }));
   });
