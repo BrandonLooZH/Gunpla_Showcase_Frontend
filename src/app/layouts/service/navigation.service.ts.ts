@@ -358,4 +358,8 @@ export class NavigationService {
     this._HoverOpen.set(false);
     document.removeEventListener('keydown', this._ClearHoverOpen, true);
   };
+
+  _CanOpenPage(path: C_PageRoute): boolean {
+    return !this._DropdownSources.has(path._Path) || this._LoginServices.isAdmin;
+  }
 }

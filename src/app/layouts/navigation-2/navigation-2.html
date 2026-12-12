@@ -13,8 +13,9 @@
       <!-- Split item: label links to its own page, the whole pill opens the dropdown on hover -->
       <div class="nav-split" [class.nav-split--active]="_NavLayout._IsDropdownActive(path)"
         (pointerenter)="_NavLayout._HoverEnter(anchor, $event)" (pointerleave)="_NavLayout._HoverLeave($event)">
-        <a [routerLink]="path._Path" routerLinkActive="active" [attr.title]="path._Title"
-          (click)="_NavLayout._CloseNow()">
+        <a [routerLink]="_NavLayout._CanOpenPage(path) ? path._Path : null" routerLinkActive="active"
+          [attr.title]="path._Title" style="cursor: pointer"
+          (click)="_NavLayout._CanOpenPage(path) ? _NavLayout._CloseNow() : anchor.show()">
           <span class="k-font-icon nav-icon" [ngClass]="path._Icon"></span>
           <span class="nav-label">{{ path._Title }}</span>
         </a>
