@@ -17,6 +17,7 @@ import {
   C_MetricBlockDetails,
 } from '../../components/metric-block/metric-block.models';
 import { CarouselDesign2 } from '../../components/carousel-designs/carousel-design-2/carousel-design-2';
+import { CarouselDesign3 } from '../../components/carousel-designs/carousel-design-3/carousel-design-3';
 import { I_CarouselSlide } from '../../components/carousel-designs/carousel.models';
 
 import { Popup } from '../../components/popup/popup';
@@ -35,7 +36,16 @@ import { Button } from '@progress/kendo-angular-buttons';
 import { KENDO_CHECKBOX, TextBoxModule } from '@progress/kendo-angular-inputs';
 
 @Component({
-  imports: [MetricBlock4, CarouselDesign2, Button, KENDO_CHECKBOX, TextBoxModule, Popup, SmartForm],
+  imports: [
+    MetricBlock4,
+    CarouselDesign2,
+    CarouselDesign3,
+    Button,
+    KENDO_CHECKBOX,
+    TextBoxModule,
+    Popup,
+    SmartForm,
+  ],
   selector: 'app-gunpla',
   styleUrl: './gunpla.css',
   templateUrl: './gunpla.html',
@@ -319,9 +329,7 @@ export class Gunpla {
               _Photo: gunpla.gunpla_images?.[0],
               _ColSpan: 2,
               _RowSpan: 1,
-              _OnClick: () => {
-                console.log('Testing');
-              },
+              _OnClick: () => this.OpenDetail(gunpla.gunpla_id),
               _OnEdit: this._Login.isAdmin
                 ? () => this.OpenPopUpForm(this._DynamicFormPopUp, gunpla.gunpla_id)
                 : undefined,
@@ -329,4 +337,34 @@ export class Gunpla {
           ),
       );
   });
+
+  @ViewChild('_DetailPopUp') _DetailPopUp!: Popup;
+  _SelectedId = signal<number | null>(null);
+
+  _SelectedGunpla = computed(() =>
+    this._GunplaService.gunplas().find((x) => x.gunpla_id === this._SelectedId()),
+  );
+
+  _DetailSlides = computed<I_CarouselSlide[]>(() => {
+    const gunpla = this._SelectedGunpla();
+    if (!gunpla) return [];
+
+    const grade = this._GradesService.grades().find((g) => g.grade_id === gunpla.gunpla_grade);
+    const series = this._SeriesService
+      .series()
+      .find((s) => s.series_id === gunpla.gunpla_series_id);
+    const images = gunpla.gunpla_images?.length ? gunpla.gunpla_images : [''];
+
+    return images.map((url) => ({
+      _Title: gunpla.gunpla_name,
+      _Subtitle: [grade?.grade_name, series?.series_name].filter(Boolean).join(' · '),
+      _ImagePath: url,
+      _ToNextInterval: 5,
+    }));
+  });
+
+  OpenDetail(id: number) {
+    this._SelectedId.set(id);
+    this._DetailPopUp.open();
+  }
 }

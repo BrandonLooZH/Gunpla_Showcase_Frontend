@@ -6,6 +6,7 @@ import {
   signal,
   viewChild,
   viewChildren,
+  linkedSignal,
 } from '@angular/core';
 import { I_CarouselSlide } from '../carousel.models';
 
@@ -19,7 +20,8 @@ export class CarouselDesign3 {
   _Slides = input.required<I_CarouselSlide[]>();
   _Label = input('Featured');
 
-  readonly index = signal(0);
+  // add linkedSignal to the @angular/core import, then replace the index line
+  readonly index = linkedSignal({ source: this._Slides, computation: () => 0 });
   readonly paused = signal(false);
 
   private listEl = viewChild<ElementRef<HTMLElement>>('list');

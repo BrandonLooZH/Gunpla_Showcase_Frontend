@@ -31,3 +31,9 @@
     <app-smart-form #_DynamicFormComponent [_FormFields]="_DynamicForm" [_ButtonsList]="_DynamicFormButtonsList"
         [_TabMode]="true"></app-smart-form>
 </app-popup>
+
+<app-popup #_DetailPopUp [_Title]="_SelectedGunpla()?.gunpla_name ?? 'Gunpla'" _PopUpWidth="1100px">
+    <div style="height: 32rem; max-height: 70vh;">
+        <app-carousel-design-3 [_Slides]="_DetailSlides()"></app-carousel-design-3>
+    </div>
+</app-popup>
