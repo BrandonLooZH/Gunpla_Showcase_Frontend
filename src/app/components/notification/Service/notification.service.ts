@@ -31,13 +31,14 @@ export class NotificationService {
     title?: string,
     duration: number = 3,
     position: NotificationPosition = 'top-right',
-  ) {
+  ): number {
     const id = this.nextId++;
-    const notification: Notification = { id, type, message, title, duration, position };
-    this.notifications.update((n) => [...n, notification]);
+    this.notifications.update((n) => [...n, { id, type, message, title, duration, position }]);
 
-    // auto remove after duration
-    setTimeout(() => this.remove(id), duration * 1000);
+    if (duration > 0) {
+      setTimeout(() => this.remove(id), duration * 1000);
+    }
+    return id;
   }
 
   remove(id: number) {
@@ -57,6 +58,6 @@ export class NotificationService {
   }
 
   info(message: string, title?: string, duration?: number, position?: NotificationPosition) {
-    this.add('info', message, title, duration, position);
+    return this.add('info', message, title, duration, position);
   }
 }

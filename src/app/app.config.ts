@@ -6,6 +6,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { routes } from './app.routes';
 import { ICON_SETTINGS } from '@progress/kendo-angular-icons';
 import { authInterceptor } from './components/login/service/login-services.services';
+import { slowServerInterceptor } from './interceptor/slow-server.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,6 +14,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimationsAsync(),
     { provide: ICON_SETTINGS, useValue: { type: 'font' } },
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, slowServerInterceptor])),
   ],
 };
