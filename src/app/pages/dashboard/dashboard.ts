@@ -11,8 +11,11 @@ import { CarouselDesign2 } from '../../components/carousel-designs/carousel-desi
 import { CarouselDesign3 } from '../../components/carousel-designs/carousel-design-3/carousel-design-3';
 import { I_CarouselSlide } from '../../components/carousel-designs/carousel.models';
 
+import { TearRevealDesign1 } from '../../components/tear-reveal/tear-reveal-design-1/tear-reveal-design-1';
+import { TearRevealDesign2 } from '../../components/tear-reveal/tear-reveal-design-2/tear-reveal-design-2';
+
 @Component({
-  imports: [CarouselDesign2, CarouselDesign3],
+  imports: [CarouselDesign2, CarouselDesign3, TearRevealDesign1, TearRevealDesign2],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
