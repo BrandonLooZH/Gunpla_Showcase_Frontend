@@ -7,15 +7,16 @@ import { LoginServices } from '../../components/login/service/login-services.ser
 
 import { NotificationService } from '../../components/notification/Service/notification.service';
 import { SharedService } from '../../services/shared.service';
-import { CarouselDesign2 } from '../../components/carousel-designs/carousel-design-2/carousel-design-2';
-import { CarouselDesign3 } from '../../components/carousel-designs/carousel-design-3/carousel-design-3';
+
+import { CarouselDesign5 } from '../../components/carousel-designs/carousel-design-5/carousel-design-5';
+import { CarouselDesign6 } from '../../components/carousel-designs/carousel-design-6/carousel-design-6';
 import { I_CarouselSlide } from '../../components/carousel-designs/carousel.models';
+import { I_FeatureSlide } from '../../components/carousel-designs/carousel-design-6/carousel-design-6';
 
 import { TearRevealDesign1 } from '../../components/tear-reveal/tear-reveal-design-1/tear-reveal-design-1';
-import { TearRevealDesign2 } from '../../components/tear-reveal/tear-reveal-design-2/tear-reveal-design-2';
 
 @Component({
-  imports: [CarouselDesign2, CarouselDesign3, TearRevealDesign1, TearRevealDesign2],
+  imports: [TearRevealDesign1, CarouselDesign5, CarouselDesign6],
   selector: 'app-dashboard',
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
@@ -33,18 +34,24 @@ export class Dashboard {
     this._Shared.LoadAllData();
   }
 
-  _FavoriteGunplas = computed<I_CarouselSlide[]>(() =>
+  _FavoriteGunplas = computed<I_FeatureSlide[]>(() =>
     this._GunplaService
       .gunplas()
       .filter((x) => x.is_favorite)
       .map((g) => ({
         _Title: g.gunpla_name,
-        _Subtitle:
-          this._GradesService.grades().find((gr) => gr.grade_id === g.gunpla_grade)?.grade_name ??
-          'Grade Undefined',
-        _Description: `From ${this._SeriesService.series().find((sr) => sr.series_id === g.gunpla_series_id)?.series_name ?? 'an unknown series'}`,
+        // _Subtitle:
+        //   this._GradesService.grades().find((gr) => gr.grade_id === g.gunpla_grade)?.grade_name ??
+        //   'Grade Undefined',
+        // _Description: `From ${this._SeriesService.series().find((sr) => sr.series_id === g.gunpla_series_id)?.series_name ?? 'an unknown series'}`,
         _ToNextInterval: 5,
         _ImagePath: g.gunpla_images?.[0] ?? '',
+        _Labels: [
+          this._GradesService.grades().find((gr) => gr.grade_id === g.gunpla_grade)?.grade_name ??
+            'Grade Undefined',
+          this._SeriesService.series().find((sr) => sr.series_id === g.gunpla_series_id)
+            ?.series_name ?? 'an unknown series',
+        ],
       })),
   );
 
