@@ -1,0 +1,72 @@
+/* Colours/fonts come from styles.css (RX-78 theme); the hex values are fallbacks only. */
+:host {
+  display: block;
+  overflow: hidden;
+  border-top: 1px solid var(--color-border, #2a3d63);
+  border-bottom: 1px solid var(--color-border, #2a3d63);
+  background: var(--color-bg-surface, #131f35);
+}
+.track {
+  display: flex;
+  width: max-content;
+  animation: mq 26s linear infinite;
+}
+.set {
+  display: flex;
+}
+@keyframes mq {
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+.cell {
+  width: 14.03125rem;
+  height: 4.1875rem;
+  border: 0;
+  border-right: 1px solid var(--color-border, #2a3d63);
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary, #9aa8c0);
+  font: 600 1.125rem/1 var(--font-family-display, 'Chakra Petch', sans-serif);
+  letter-spacing: 0.015em;
+  cursor: default;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.cell.clickable {
+  cursor: pointer;
+}
+/* hover = yellow decal: tinted plate, yellow text, yellow seam along the bottom */
+.cell.clickable:hover {
+  background-color: var(--color-accent-light, rgba(255, 198, 26, 0.12));
+  color: var(--color-accent, #ffc61a);
+  box-shadow: inset 0 -2px 0 var(--color-accent, #ffc61a);
+}
+.glyph {
+  width: 1.25rem;
+  height: 1.25rem;
+  background: currentColor;
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+}
+.logo {
+  height: 1.75rem;
+  width: auto;
+  max-width: 5rem;
+  object-fit: contain;
+}
+@media (max-width: 860px) {
+  .cell {
+    width: 10.625rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}
