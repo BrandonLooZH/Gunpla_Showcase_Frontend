@@ -329,7 +329,10 @@ export class Gunpla {
               _Photo: gunpla.gunpla_images?.[0],
               _ColSpan: 2,
               _RowSpan: 1,
-              _OnClick: () => this.OpenDetail(gunpla.gunpla_id),
+              _OnClick:
+                  (gunpla.gunpla_images?.length ?? 0) >= 2
+                  ? () => this.OpenDetail(gunpla.gunpla_id)
+                  : undefined,
               _OnEdit: this._Login.isAdmin
                 ? () => this.OpenPopUpForm(this._DynamicFormPopUp, gunpla.gunpla_id)
                 : undefined,
@@ -355,7 +358,7 @@ export class Gunpla {
       .find((s) => s.series_id === gunpla.gunpla_series_id);
     const images = gunpla.gunpla_images?.length ? gunpla.gunpla_images : [''];
 
-    return images.map((url) => ({
+    return images.slice(1).map((url) => ({
       _Title: gunpla.gunpla_name,
       _Subtitle: [grade?.grade_name, series?.series_name].filter(Boolean).join(' · '),
       _ImagePath: url,
